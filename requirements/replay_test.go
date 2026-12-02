@@ -140,7 +140,7 @@ func (pr pullRequest) entryFiles(t *testing.T) string {
 }
 
 // answers are the saved replies to each read pr-check makes of pr. They hold
-// the pull request, its files, its issues, and no release yet.
+// the pull request, its files, its commits, its issues and the open pull requests.
 func (pr pullRequest) answers(t *testing.T) []response {
 	t.Helper()
 	view, err := json.Marshal(map[string]any{"number": pr.number, "title": pr.title, "body": pr.body})
@@ -150,6 +150,8 @@ func (pr pullRequest) answers(t *testing.T) []response {
 		{Path: pulls + "/files?per_page=100", Stdout: pr.entryFiles(t)},
 		{Path: pulls, Stdout: string(view) + "\n"},
 		{Path: "repos/" + repoSlug + "/releases?per_page=1"},
+		{Path: pulls + "/commits?per_page=100"},
+		{Path: "repos/" + repoSlug + "/pulls?state=open&per_page=100"},
 	}
 	for n, i := range pr.closes {
 		data, err := json.Marshal(i)
