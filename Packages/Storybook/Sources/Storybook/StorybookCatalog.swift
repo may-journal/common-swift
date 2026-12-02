@@ -95,7 +95,7 @@ struct StorybookCatalog {
         switch request {
         case .catalog:
             return StorybookOpening()
-        case .page(let selector):
+        case .page(let selector), .fullScreenPage(let selector):
             return opening(for: selector)
         case .invalid(let diagnostic):
             return StorybookOpening(problem: diagnostic.message)
