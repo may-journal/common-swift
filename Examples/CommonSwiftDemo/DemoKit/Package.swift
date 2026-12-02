@@ -13,7 +13,7 @@ let package = Package(
     dependencies: [
         // This repo by path, so the demo always shows the packages as they are in the checkout.
         .package(name: "common-swift", path: "../../.."),
-        .package(url: "https://github.com/eure/swift-storybook", from: "3.3.0"),
+        .package(url: "https://github.com/eure/swift-storybook", from: "3.4.0"),
         // Test target only: requirement tests drive the rendered demo as a person would.
         .package(url: "https://github.com/may-journal/apple-ui-testing-library", from: "1.7.2")
     ],
