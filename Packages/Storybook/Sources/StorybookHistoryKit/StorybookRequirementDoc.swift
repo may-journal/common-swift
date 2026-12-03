@@ -33,7 +33,7 @@ enum StorybookRequirementDoc {
         var place = Place()
         for line in body.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !inGherkin { place.read(line, trimmed) }
+            place.read(line, trimmed)
             if inGherkin {
                 if trimmed.hasPrefix("```") {
                     finish()
@@ -70,12 +70,19 @@ enum StorybookRequirementDoc {
     private struct Place {
         var number: String?
         var inRequirements = false
+        private var sawTitle = false
+        private var inFence = false
 
         mutating func read(_ line: Substring, _ trimmed: String) {
-            if let match = trimmed.wholeMatch(of: /# ([0-9]{4})\b.*/), number == nil {
-                number = String(match.output.1)
+            if trimmed.hasPrefix("```") {
+                inFence.toggle()
+            } else if !inFence, let heading = trimmed.wholeMatch(of: /(#{1,6}) +(.+)/) {
+                if heading.output.1 == "#", !sawTitle {
+                    sawTitle = true
+                    number = trimmed.wholeMatch(of: /# ([0-9]{4})\b.*/).map { String($0.output.1) }
+                }
+                inRequirements = heading.output.1 == "##" && heading.output.2 == "Requirements"
             }
-            if line.first == "#" { inRequirements = trimmed.wholeMatch(of: /## Requirements\s*/) != nil }
         }
 
         /// The acceptance ID a `- 0006.3` bullet or an unindented `3. Title` item under Requirements starts.
