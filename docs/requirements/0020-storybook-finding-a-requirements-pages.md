@@ -46,3 +46,4 @@ requirements with pages in the catalog
    1. GIVEN App maintainer has a requirement doc whose acceptances are numbered items
       1. WHEN the StorybookHistory tool reads it
          1. THEN each acceptance records its first THEN line
+         2. THEN it reads no acceptance from a doc whose title has no number

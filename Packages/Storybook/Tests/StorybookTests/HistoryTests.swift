@@ -212,6 +212,24 @@
             #expect(history.acceptances["0001.3"] == nil)
             #expect(history.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
             #expect(history.requirements == ["0001": "Grid"])
+            // A shell comment inside a fence is no heading, and a title without a number gives none.
+            let fenced = Self.numberedDoc.replacingOccurrences(
+                of: "2. Denied", with: "```sh\n# install\n```\n2. Denied")
+            let tricky = try Repo()
+            try tricky.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
+            try tricky.commits(
+                ["docs/requirements/0001-grid.md": fenced, "Sources/Filter.swift": "let filter = 1\n"],
+                at: "2026-10-01T09:00:00Z")
+            let kept = try #require(StorybookHistoryReader.read(tricky.folder))
+            #expect(kept.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
+            let untitled = try Repo()
+            try untitled.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
+            try untitled.commits(
+                ["docs/requirements/0001-grid.md":
+                    Self.numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# Grid"),
+                 "Sources/Filter.swift": "let filter = 1\n"], at: "2026-10-01T09:00:00Z")
+            let none = try #require(StorybookHistoryReader.read(untitled.folder))
+            #expect(none.acceptances.isEmpty)
             let crlf = Self.numberedDoc.replacingOccurrences(of: "\n", with: "\r\n")
             let windows = try Repo()
             try windows.writes([
