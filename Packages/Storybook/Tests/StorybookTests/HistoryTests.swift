@@ -1,4 +1,4 @@
-// cspell:ignore gpgsign
+// cspell:ignore gpgsign uncaptioned
 #if os(macOS)
     import Foundation
     import StorybookHistoryKit
@@ -152,6 +152,94 @@
                 at: "2026-10-01T09:00:00Z")
             let again = try #require(StorybookHistoryReader.read(windows.folder))
             #expect(again.acceptances["0001.3"]?.then == "it dims and it warms its colors")
+        }
+
+        /// An excerpt of may-photos' 0001-grid.md, whose acceptances are numbered GIVEN, WHEN and THEN items.
+        static let numberedDoc = """
+            # 0001 Grid
+
+            ## Why
+
+            I open Captions and see my library, a page at a time, in the scope I choose.
+
+            ## Measurement
+
+            launches that show my photos or say why they can't
+            -
+            launches
+
+            ## Requirements
+
+            1. First launch shows photos
+               1. GIVEN Guest launches for the first time
+                  1. WHEN I tap Continue with photo access allowed
+                     1. THEN the grid shows my recent photos
+            2. Denied access is explained
+               1. GIVEN Guest denied photo access
+                  1. WHEN I open the app
+                     1. THEN it says access was denied
+                     2. THEN offers to open Settings
+                     3. THEN shows no photos
+            3. Limited access is offered management
+               1. GIVEN Guest has limited photo access
+                  1. WHEN I open the app
+                     1. THEN the grid says Limited Access
+                     2. THEN the grid offers Manage
+            4. Filter keeps uncaptioned photos
+               1. GIVEN Guest has captioned photos
+               2. GIVEN Guest has uncaptioned photos
+                  1. WHEN I filter Uncaptioned
+                     1. THEN only uncaptioned photos remain
+
+            """
+
+        @Test func test0020_7() throws {
+            let repo = try Repo()
+            try repo.writes([
+                "docs/requirements/coverage.json": """
+                    {"0001.1": ["Sources/Grid.swift"], "0001.2": ["Sources/Grid.swift"],
+                     "0001.4": ["Sources/Filter.swift"]}
+                    """
+            ])
+            try repo.commits(
+                ["docs/requirements/0001-grid.md": Self.numberedDoc,
+                 "Sources/Grid.swift": "let grid = 1\n", "Sources/Filter.swift": "let filter = 1\n"],
+                at: "2026-10-01T09:00:00Z")
+            let history = try #require(StorybookHistoryReader.read(repo.folder))
+            #expect(history.acceptances["0001.1"]?.then == "the grid shows my recent photos")
+            // The first THEN stands for an acceptance with several.
+            #expect(history.acceptances["0001.2"]?.then == "it says access was denied")
+            #expect(history.acceptances["0001.3"] == nil)
+            #expect(history.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
+            #expect(history.requirements == ["0001": "Grid"])
+            // A shell comment inside a fence is no heading, and a title without a number gives none.
+            let fenced = Self.numberedDoc.replacingOccurrences(
+                of: "2. Denied", with: "```sh\n# install\n```\n2. Denied")
+            let tricky = try Repo()
+            try tricky.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
+            try tricky.commits(
+                ["docs/requirements/0001-grid.md": fenced, "Sources/Filter.swift": "let filter = 1\n"],
+                at: "2026-10-01T09:00:00Z")
+            let kept = try #require(StorybookHistoryReader.read(tricky.folder))
+            #expect(kept.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
+            let untitled = try Repo()
+            try untitled.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
+            try untitled.commits(
+                ["docs/requirements/0001-grid.md":
+                    Self.numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# Grid"),
+                 "Sources/Filter.swift": "let filter = 1\n"], at: "2026-10-01T09:00:00Z")
+            let none = try #require(StorybookHistoryReader.read(untitled.folder))
+            #expect(none.acceptances.isEmpty)
+            let crlf = Self.numberedDoc.replacingOccurrences(of: "\n", with: "\r\n")
+            let windows = try Repo()
+            try windows.writes([
+                "docs/requirements/coverage.json": #"{"0001.2": ["Sources/Grid.swift"]}"#
+            ])
+            try windows.commits(
+                ["docs/requirements/0001-grid.md": crlf, "Sources/Grid.swift": "let grid = 1\n"],
+                at: "2026-10-01T09:00:00Z")
+            let again = try #require(StorybookHistoryReader.read(windows.folder))
+            #expect(again.acceptances["0001.2"]?.then == "it says access was denied")
         }
 
         @Test func test0015_7() throws {

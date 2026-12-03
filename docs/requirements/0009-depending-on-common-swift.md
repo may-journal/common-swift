@@ -18,6 +18,7 @@ apps that depend on common-swift
    1. GIVEN App maintainer adds common-swift by its URL
    2. GIVEN which pins a version tag
    3. GIVEN the app imports Storybook
+   4. GIVEN which resolves the newest Storybook release
       1. WHEN the app builds
          1. THEN the build succeeds
 2. Storybook alone links no StoreKit

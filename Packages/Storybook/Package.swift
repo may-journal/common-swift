@@ -19,7 +19,7 @@ let package = Package(
         .plugin(name: "StorybookCoverage", targets: ["StorybookCoverage"])
     ],
     dependencies: [
-        .package(url: "https://github.com/eure/swift-storybook", from: "3.3.0"),
+        .package(url: "https://github.com/eure/swift-storybook", from: "3.4.0"),
         // Test target only: requirement tests drive a rendered screen as a person would.
         .package(url: "https://github.com/may-journal/apple-ui-testing-library", from: "1.7.2")
     ],
