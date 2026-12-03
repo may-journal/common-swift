@@ -1,0 +1,7 @@
+### 2026.12.03.0900
+
+> Storybook badges date acceptances from requirement docs that number their GIVEN, WHEN and THEN items.
+
+- Fix: the StorybookHistory tool reads numbered acceptances under Requirements, so may-photos and may-calendar get badges.
+- Test: requirement 0020.7 reads an excerpt of may-photos' 0001-grid.md.
+- Docs: requirement 0020.7 states the numbered format the tool reads.
