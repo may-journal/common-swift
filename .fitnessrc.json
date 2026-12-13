@@ -1,5 +1,10 @@
 {
   "checkVersions": {
     "*": "v1"
+  },
+  "markdownAllowlist": {
+    "allow": [
+      "Packages/*/docs/architecture/**"
+    ]
   }
 }
