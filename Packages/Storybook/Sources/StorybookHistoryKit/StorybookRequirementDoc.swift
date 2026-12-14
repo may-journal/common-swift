@@ -1,6 +1,7 @@
 import Foundation
 
-/// Reads titles from `# 0006 Title` lines, and acceptances from `- 0006.3` bullets or `SCENARIO: 0006.3` gherkin lines.
+/// Reads titles from `# 0006 Title` lines, and acceptances from `- 0006.3` bullets, `SCENARIO: 0006.3`
+/// gherkin lines, or the numbered items under `## Requirements`, where `3. Title` is acceptance 0006.3.
 enum StorybookRequirementDoc {
     /// Each doc's title by its number, from its `# 0006 Seeing the Storybook row` line.
     static func titles(in body: String) -> [String: String] {
@@ -29,8 +30,10 @@ enum StorybookRequirementDoc {
             blocks.append(Block(id: id, then: then(in: lines)))
         }
         var inGherkin = false
+        var place = Place()
         for line in body.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !inGherkin { place.read(line, trimmed) }
             if inGherkin {
                 if trimmed.hasPrefix("```") {
                     finish()
@@ -47,9 +50,9 @@ enum StorybookRequirementDoc {
                 finish()
                 id = nil
                 inGherkin = true
-            } else if let match = line.wholeMatch(of: /- ([0-9]{4}\.[0-9]+)\s*/) {
+            } else if let found = place.itemID(of: line, trimmed) {
                 finish()
-                id = String(match.output.1)
+                id = found
                 lines = []
             } else if line.first == " " || line.first == "\t" {
                 lines.append(line)
@@ -63,6 +66,28 @@ enum StorybookRequirementDoc {
         return blocks
     }
 
+    /// Where a line sits in a doc: its number from the `# 0006` line, and whether it is under `## Requirements`.
+    private struct Place {
+        var number: String?
+        var inRequirements = false
+
+        mutating func read(_ line: Substring, _ trimmed: String) {
+            if let match = trimmed.wholeMatch(of: /# ([0-9]{4})\b.*/), number == nil {
+                number = String(match.output.1)
+            }
+            if line.first == "#" { inRequirements = trimmed.wholeMatch(of: /## Requirements\s*/) != nil }
+        }
+
+        /// The acceptance ID a `- 0006.3` bullet or an unindented `3. Title` item under Requirements starts.
+        func itemID(of line: Substring, _ trimmed: String) -> String? {
+            if let match = line.wholeMatch(of: /- ([0-9]{4}\.[0-9]+)\s*/) { return String(match.output.1) }
+            guard inRequirements, let number, line.first != " ", line.first != "\t",
+                let match = trimmed.wholeMatch(of: /([0-9]+)\. .+/)
+            else { return nil }
+            return "\(number).\(match.output.1)"
+        }
+    }
+
     /// The words after "Then" on the block's Then line. A Gherkin THEN takes the AND and BUT lines
     /// right under it, joined as one sentence.
     private static func then(in lines: [Substring]) -> String {
@@ -74,7 +99,7 @@ enum StorybookRequirementDoc {
                 then = found + " \(match.output.1.lowercased()) \(match.output.2)"
             } else if let match = line.firstMatch(of: /- Then (.+)/) {
                 return String(match.output.1)
-            } else if let match = trimmed.wholeMatch(of: /THEN (.+)/) {
+            } else if let match = trimmed.wholeMatch(of: /(?:[0-9]+\. )?THEN (.+)/) {
                 then = String(match.output.1)
             }
         }
