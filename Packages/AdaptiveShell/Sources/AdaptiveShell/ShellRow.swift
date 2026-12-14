@@ -2,6 +2,13 @@ import SwiftUI
 
 /// A sidebar row that opens what it names and closes it on the next tap, at every width.
 /// It is the system's `Button`, tagged with its value, and reads as selected while open.
+///
+/// ```swift
+/// List {
+///     ShellRow(.settings, path: $path) { Text("Settings") }
+///     ShellRow(entry, picked: $picked, path: $path) { Text(entry.title) }
+/// }
+/// ```
 public struct ShellRow<Value: Hashable, Label: View>: View {
     private let value: Value
     private let isOpen: Bool

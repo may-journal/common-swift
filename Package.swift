@@ -1,6 +1,7 @@
 // swift-tools-version: 6.3
 // An app depends on this repo by URL, and SwiftPM reads only this root manifest. It lists each
 // package's products by path; each folder under Packages/ keeps its own manifest and tests.
+//     .package(url: "https://github.com/may-journal/common-swift", from: "1.0.0")
 import PackageDescription
 
 let package = Package(
@@ -8,6 +9,7 @@ let package = Package(
     defaultLocalization: "en",
     // The may-* apps' deployment targets.
     platforms: [.iOS("27.0"), .macOS("27.0")],
+    // One version tag releases every product, and an app that skips a product never links its frameworks.
     products: [
         .library(name: "AdaptiveShell", targets: ["AdaptiveShell"]),
         .library(name: "FamilyDay", targets: ["FamilyDay"]),
@@ -23,6 +25,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/eure/swift-storybook", from: "3.4.0")
     ],
+    // A new package adds its products and targets here by path, and still builds alone with swift test in its folder.
     targets: [
         .target(
             name: "AdaptiveShell",

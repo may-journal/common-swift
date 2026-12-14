@@ -19,7 +19,8 @@ struct StorybookOpening {
 }
 
 /// Every `#Preview` and app page, each under its requirement, such as 0006 for "0006.3 unlocked",
-/// or else its component, such as CaptionEditorView.
+/// or else its component, such as CaptionEditorView. A host's Release build compiles file by file,
+/// since whole-module optimization drops each `#Preview`'s unreferenced types and empties the catalog.
 @MainActor
 struct StorybookCatalog {
     /// One requirement's pages in acceptance order, or one component's in the order its file

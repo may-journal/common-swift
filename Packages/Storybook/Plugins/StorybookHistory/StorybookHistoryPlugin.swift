@@ -15,6 +15,8 @@ struct StorybookHistoryPlugin: BuildToolPlugin {
 #if canImport(XcodeProjectPlugin)
     import XcodeProjectPlugin
 
+    /// An Xcode app target needs a Copy Bundle Resources phase for the file. CI builds it with
+    /// `-skipPackagePluginValidation` from a full clone, since a shallow clone has no history to date by.
     extension StorybookHistoryPlugin: XcodeBuildToolPlugin {
         func createBuildCommands(context: XcodePluginContext, target: XcodeTarget) throws -> [Command] {
             [try command(tool: context.tool(named: "storybook-history"), folder: context.xcodeProject.directoryURL,
