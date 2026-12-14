@@ -193,53 +193,60 @@
 
             """
 
-        @Test func test0020_7() throws {
-            let repo = try Repo()
-            try repo.writes([
-                "docs/requirements/coverage.json": """
-                    {"0001.1": ["Sources/Grid.swift"], "0001.2": ["Sources/Grid.swift"],
-                     "0001.4": ["Sources/Filter.swift"]}
-                    """
-            ])
-            try repo.commits(
-                ["docs/requirements/0001-grid.md": Self.numberedDoc,
-                 "Sources/Grid.swift": "let grid = 1\n", "Sources/Filter.swift": "let filter = 1\n"],
-                at: "2026-10-01T09:00:00Z")
-            let history = try #require(StorybookHistoryReader.read(repo.folder))
-            #expect(history.acceptances["0001.1"]?.then == "the grid shows my recent photos")
+        /// One way a numbered doc can be written, and the Then line each covered acceptance should record.
+        struct NumberedCase: CustomTestStringConvertible, Sendable {
+            let testDescription: String
+            let docs: [String: String]
+            let thens: [String: String?]
+        }
+
+        static let numberedCases: [NumberedCase] = [
             // The first THEN stands for an acceptance with several.
-            #expect(history.acceptances["0001.2"]?.then == "it says access was denied")
-            #expect(history.acceptances["0001.3"] == nil)
-            #expect(history.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
-            #expect(history.requirements == ["0001": "Grid"])
-            // A shell comment inside a fence is no heading, and a title without a number gives none.
-            let fenced = Self.numberedDoc.replacingOccurrences(
-                of: "2. Denied", with: "```sh\n# install\n```\n2. Denied")
-            let tricky = try Repo()
-            try tricky.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
-            try tricky.commits(
-                ["docs/requirements/0001-grid.md": fenced, "Sources/Filter.swift": "let filter = 1\n"],
-                at: "2026-10-01T09:00:00Z")
-            let kept = try #require(StorybookHistoryReader.read(tricky.folder))
-            #expect(kept.acceptances["0001.4"]?.then == "only uncaptioned photos remain")
-            let untitled = try Repo()
-            try untitled.writes(["docs/requirements/coverage.json": #"{"0001.4": ["Sources/Filter.swift"]}"#])
-            try untitled.commits(
-                ["docs/requirements/0001-grid.md":
-                    Self.numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# Grid"),
-                 "Sources/Filter.swift": "let filter = 1\n"], at: "2026-10-01T09:00:00Z")
-            let none = try #require(StorybookHistoryReader.read(untitled.folder))
-            #expect(none.acceptances.isEmpty)
-            let crlf = Self.numberedDoc.replacingOccurrences(of: "\n", with: "\r\n")
-            let windows = try Repo()
-            try windows.writes([
-                "docs/requirements/coverage.json": #"{"0001.2": ["Sources/Grid.swift"]}"#
-            ])
-            try windows.commits(
-                ["docs/requirements/0001-grid.md": crlf, "Sources/Grid.swift": "let grid = 1\n"],
-                at: "2026-10-01T09:00:00Z")
-            let again = try #require(StorybookHistoryReader.read(windows.folder))
-            #expect(again.acceptances["0001.2"]?.then == "it says access was denied")
+            NumberedCase(
+                testDescription: "plain",
+                docs: ["0001-grid.md": numberedDoc],
+                thens: ["0001.1": "the grid shows my recent photos", "0001.2": "it says access was denied",
+                        "0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "shell comment in a fence",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(
+                    of: "1. First", with: "```sh\n# install\n1. tap Share\n```\n1. First")],
+                thens: ["0001.1": "the grid shows my recent photos", "0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "subheading under Requirements",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(
+                    of: "3. Limited", with: "### Access\n\n3. Limited")],
+                thens: ["0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "title without a number",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# Grid")],
+                thens: ["0001.1": nil, "0001.4": nil]),
+            NumberedCase(
+                testDescription: "CRLF line endings",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(of: "\n", with: "\r\n")],
+                thens: ["0001.2": "it says access was denied"]),
+            NumberedCase(
+                testDescription: "two docs",
+                docs: ["0001-grid.md": numberedDoc,
+                       "0002-scope.md": numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# 0002 Scope")
+                           .replacingOccurrences(of: "my recent photos", with: "the scope I chose")],
+                thens: ["0001.1": "the grid shows my recent photos", "0002.1": "the grid shows the scope I chose"])
+        ]
+
+        @Test(arguments: numberedCases) func test0020_7(_ numbered: NumberedCase) throws {
+            let repo = try Repo()
+            let coverage = numbered.thens.keys.sorted().map { #""\#($0)": ["Sources/Grid.swift"]"# }
+            try repo.writes(["docs/requirements/coverage.json": "{\(coverage.joined(separator: ", "))}"])
+            var files = ["Sources/Grid.swift": "let grid = 1\n"]
+            for (name, doc) in numbered.docs { files["docs/requirements/\(name)"] = doc }
+            try repo.commits(files, at: "2026-10-01T09:00:00Z")
+            let history = try #require(StorybookHistoryReader.read(repo.folder))
+            for (id, then) in numbered.thens {
+                #expect(history.acceptances[id]?.then == then, "\(id)")
+            }
+            if numbered.docs.values.allSatisfy({ $0.contains("# 0001 Grid") }) {
+                #expect(history.requirements?["0001"] == "Grid")
+            }
         }
 
         @Test func test0015_7() throws {

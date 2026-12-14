@@ -6,7 +6,7 @@ enum StorybookRequirementDoc {
     /// Each doc's title by its number, from its `# 0006 Seeing the Storybook row` line.
     static func titles(in body: String) -> [String: String] {
         var titles: [String: String] = [:]
-        for line in body.split(separator: "\n") {
+        for line in body.split(whereSeparator: \.isNewline) {
             guard let match = line.wholeMatch(of: /# ([0-9]{4}) +(.+?)\s*/), titles[String(match.output.1)] == nil
             else { continue }
             titles[String(match.output.1)] = String(match.output.2)
@@ -66,29 +66,31 @@ enum StorybookRequirementDoc {
         return blocks
     }
 
-    /// Where a line sits in a doc: its number from the `# 0006` line, and whether it is under `## Requirements`.
+    /// Where a line sits in the docs: the number from the current doc's `# 0006` title, and whether it is
+    /// under that doc's `## Requirements`. Each H1 starts a new doc, as the docs arrive joined in one body.
     private struct Place {
         var number: String?
         var inRequirements = false
-        private var sawTitle = false
         private var inFence = false
 
         mutating func read(_ line: Substring, _ trimmed: String) {
             if trimmed.hasPrefix("```") {
                 inFence.toggle()
-            } else if !inFence, let heading = trimmed.wholeMatch(of: /(#{1,6}) +(.+)/) {
-                if heading.output.1 == "#", !sawTitle {
-                    sawTitle = true
-                    number = trimmed.wholeMatch(of: /# ([0-9]{4})\b.*/).map { String($0.output.1) }
+            } else if !inFence, let heading = line.wholeMatch(of: /\ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*/) {
+                let level = heading.output.1.count
+                if level == 1 {
+                    number = heading.output.2.wholeMatch(of: /([0-9]{4})\b.*/).map { String($0.output.1) }
                 }
-                inRequirements = heading.output.1 == "##" && heading.output.2 == "Requirements"
+                if level <= 2 {
+                    inRequirements = level == 2 && heading.output.2 == "Requirements"
+                }
             }
         }
 
         /// The acceptance ID a `- 0006.3` bullet or an unindented `3. Title` item under Requirements starts.
         func itemID(of line: Substring, _ trimmed: String) -> String? {
             if let match = line.wholeMatch(of: /- ([0-9]{4}\.[0-9]+)\s*/) { return String(match.output.1) }
-            guard inRequirements, let number, line.first != " ", line.first != "\t",
+            guard inRequirements, !inFence, let number, line.first != " ", line.first != "\t",
                 let match = trimmed.wholeMatch(of: /([0-9]+)\. .+/)
             else { return nil }
             return "\(number).\(match.output.1)"
