@@ -35,7 +35,7 @@ struct DiaryApp: View {
             }
         }
         .formStyle(.grouped)
-        // An app that owns its Version row asks the gate itself, as the README says.
+        // An app that owns its Version row asks the gate itself, as `StorybookRowSection` says.
         .task { if ownsVersion { await storybook.resolve() } }
         .storybookEntry(storybook)
     }

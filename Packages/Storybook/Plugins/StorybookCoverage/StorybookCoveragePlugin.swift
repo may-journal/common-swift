@@ -6,6 +6,9 @@ import PackagePlugin
 /// Arguments pass through to the tool, such as `--scheme` and `--destination` for an Xcode project.
 @main
 struct StorybookCoveragePlugin: CommandPlugin {
+    /// Writes the map, which goes stale, so git ignores it. An Xcode-only app runs
+    /// `swift run --package-path <derived data>/SourcePackages/checkouts/common-swift storybook-coverage`
+    /// instead, so the tool matches the plugin.
     func performCommand(context: PluginContext, arguments: [String]) async throws {
         try generate(tool: context.tool(named: "storybook-coverage"), folder: context.package.directoryURL,
                      arguments: arguments)
