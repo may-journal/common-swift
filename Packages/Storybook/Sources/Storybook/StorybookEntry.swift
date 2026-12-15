@@ -39,7 +39,8 @@ struct StorybookEntry: ViewModifier {
 }
 
 extension View {
-    /// Adds the Storybook catalog at the app's root, for every way in.
+    /// Adds the Storybook catalog at the app's root, for every way in. It holds the one cover
+    /// every way in opens, so put it on one window's root only.
     public func storybookEntry(_ availability: StorybookAvailability) -> some View {
         modifier(StorybookEntry(availability: availability))
     }

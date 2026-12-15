@@ -44,8 +44,14 @@ public struct DayLink: Hashable, Codable, Sendable {
 }
 
 extension PendingOpen where Request == DayLink {
-    /// Holds the day links `app` answers, so a row or a chip tapped in a sibling opens here, even
-    /// on a cold launch. Hand it to `opensRequests(_:perform:)` on the window's root view.
+    /// Holds the day links `app` answers, never another app's, so a sibling's row or chip opens here.
+    /// Hand it to `opensRequests(_:perform:)` on the window's root view, which hears a cold launch's link.
+    ///
+    /// ```swift
+    /// let days = PendingOpen(app: .captions)
+    ///
+    /// LibraryView().opensRequests(days) { coordinator.open($0.day, item: $0.item) }
+    /// ```
     public convenience init(app: FamilyApp) {
         self.init(read: { DayLink($0, for: app) })
     }

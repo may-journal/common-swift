@@ -1,6 +1,20 @@
 import SwiftUI
 
 /// The app's root: pages stack over the sidebar on a phone, and open beside it on a wide screen.
+///
+/// ```swift
+/// AdaptiveShell(path: $state.pages) { layout in
+///     EntryList()
+/// } pane: {
+///     ShellPane(selection: state.picked, title: "Pick an entry", systemImage: "book") { entry in
+///         EntryDetail(entry)
+///     }
+/// } page: { page in
+///     PageView(page)
+/// }
+/// ```
+///
+/// The path is the app's own `[Page]`, so a view rebuilding never drops an open page.
 public struct AdaptiveShell<Page: Hashable, Sidebar: View, Pane: View, PageView: View>: View {
     @Binding private var path: [Page]
     private let configuration: ShellConfiguration

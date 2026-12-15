@@ -1,6 +1,10 @@
 # Repo tasks. Run: make demo, make demo-test, make coverage, make demo-install DEVICE=<udid>
 #
-# The demo app in Examples/CommonSwiftDemo shows every package; its README section says more.
+# The demo app in Examples/CommonSwiftDemo shows every package at work, on an iPhone, an iPad and the Mac.
+# It hosts the Storybook package rather than replacing it: Settings holds the Storybook row, and the
+# catalog lists a page per package. Its screens live in the DemoKit package beside the app, which links
+# this repo by path. The demo signs with the owner's team and bundle ID, so a fork sets its own
+# DEVELOPMENT_TEAM and bundleIdPrefix in Examples/CommonSwiftDemo/project.yml.
 
 DEMO = Examples/CommonSwiftDemo
 DEMO_PROJECT = $(DEMO)/CommonSwiftDemo.xcodeproj

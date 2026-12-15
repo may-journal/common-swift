@@ -4,6 +4,13 @@ import StorybookKit
 
 /// Whether this build shows the Storybook catalog: the gate's rule, then a hidden switch that
 /// seven taps on Version turn on for good. The app hands its one to both views.
+///
+/// ```swift
+/// let storybook = StorybookAvailability(gate: .debugOrSandbox)  // the gate from StorybookSandbox
+///
+/// WindowGroup { RootView().storybookEntry(storybook) }
+/// Form { StorybookSettingsSection(storybook) }
+/// ```
 @MainActor @Observable
 public final class StorybookAvailability {
     /// How many taps on the version row unlock the catalog, as on Apple's own builds.

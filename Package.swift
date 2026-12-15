@@ -3,11 +3,15 @@
 // package's products by path; each folder under Packages/ keeps its own manifest and tests.
 import PackageDescription
 
+// An app adds this line to its own manifest's dependencies:
+//     .package(url: "https://github.com/may-journal/common-swift", from: "1.0.0")
+
 let package = Package(
     name: "common-swift",
     defaultLocalization: "en",
     // The may-* apps' deployment targets.
     platforms: [.iOS("27.0"), .macOS("27.0")],
+    // One version tag releases every product, and an app that skips a product never links its frameworks.
     products: [
         .library(name: "AdaptiveShell", targets: ["AdaptiveShell"]),
         .library(name: "FamilyDay", targets: ["FamilyDay"]),
@@ -21,8 +25,9 @@ let package = Package(
         .plugin(name: "StorybookCoverage", targets: ["StorybookCoverage"])
     ],
     dependencies: [
-        .package(url: "https://github.com/eure/swift-storybook", from: "3.3.0")
+        .package(url: "https://github.com/eure/swift-storybook", from: "3.4.0")
     ],
+    // A new package adds its products and targets here by path, and still builds alone with swift test in its folder.
     targets: [
         .target(
             name: "AdaptiveShell",
