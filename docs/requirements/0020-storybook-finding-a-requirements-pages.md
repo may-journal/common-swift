@@ -42,3 +42,10 @@ requirements with pages in the catalog
    2. GIVEN with CRLF line endings or not
       1. WHEN the StorybookHistory tool reads it
          1. THEN each acceptance records its THEN line joined with the AND lines under it
+7. The history tool reads numbered acceptances
+   1. GIVEN App maintainer has a requirement doc whose acceptances are numbered items
+      1. WHEN the StorybookHistory tool reads it
+         1. THEN each acceptance records its first THEN line
+         2. THEN it reads no acceptance from a doc whose title has no number
+         3. THEN each doc numbers its own
+         4. THEN a fence or subheading drops no item

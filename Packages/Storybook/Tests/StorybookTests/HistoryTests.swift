@@ -1,4 +1,4 @@
-// cspell:ignore gpgsign
+// cspell:ignore gpgsign uncaptioned
 #if os(macOS)
     import Foundation
     import StorybookHistoryKit
@@ -152,6 +152,101 @@
                 at: "2026-10-01T09:00:00Z")
             let again = try #require(StorybookHistoryReader.read(windows.folder))
             #expect(again.acceptances["0001.3"]?.then == "it dims and it warms its colors")
+        }
+
+        /// An excerpt of may-photos' 0001-grid.md, whose acceptances are numbered GIVEN, WHEN and THEN items.
+        static let numberedDoc = """
+            # 0001 Grid
+
+            ## Why
+
+            I open Captions and see my library, a page at a time, in the scope I choose.
+
+            ## Measurement
+
+            launches that show my photos or say why they can't
+            -
+            launches
+
+            ## Requirements
+
+            1. First launch shows photos
+               1. GIVEN Guest launches for the first time
+                  1. WHEN I tap Continue with photo access allowed
+                     1. THEN the grid shows my recent photos
+            2. Denied access is explained
+               1. GIVEN Guest denied photo access
+                  1. WHEN I open the app
+                     1. THEN it says access was denied
+                     2. THEN offers to open Settings
+                     3. THEN shows no photos
+            3. Limited access is offered management
+               1. GIVEN Guest has limited photo access
+                  1. WHEN I open the app
+                     1. THEN the grid says Limited Access
+                     2. THEN the grid offers Manage
+            4. Filter keeps uncaptioned photos
+               1. GIVEN Guest has captioned photos
+               2. GIVEN Guest has uncaptioned photos
+                  1. WHEN I filter Uncaptioned
+                     1. THEN only uncaptioned photos remain
+
+            """
+
+        /// One way a numbered doc can be written, and the Then line each covered acceptance should record.
+        struct NumberedCase: CustomTestStringConvertible, Sendable {
+            let testDescription: String
+            let docs: [String: String]
+            let thens: [String: String?]
+        }
+
+        static let numberedCases: [NumberedCase] = [
+            // The first THEN stands for an acceptance with several.
+            NumberedCase(
+                testDescription: "plain",
+                docs: ["0001-grid.md": numberedDoc],
+                thens: ["0001.1": "the grid shows my recent photos", "0001.2": "it says access was denied",
+                        "0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "shell comment in a fence",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(
+                    of: "1. First", with: "```sh\n# install\n1. tap Share\n```\n1. First")],
+                thens: ["0001.1": "the grid shows my recent photos", "0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "subheading under Requirements",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(
+                    of: "3. Limited", with: "### Access\n\n3. Limited")],
+                thens: ["0001.4": "only uncaptioned photos remain"]),
+            NumberedCase(
+                testDescription: "title without a number",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# Grid")],
+                thens: ["0001.1": nil, "0001.4": nil]),
+            NumberedCase(
+                testDescription: "CRLF line endings",
+                docs: ["0001-grid.md": numberedDoc.replacingOccurrences(of: "\n", with: "\r\n")],
+                thens: ["0001.2": "it says access was denied"]),
+            NumberedCase(
+                testDescription: "two docs",
+                docs: ["0001-grid.md": numberedDoc,
+                       "0002-scope.md": numberedDoc.replacingOccurrences(of: "# 0001 Grid", with: "# 0002 Scope")
+                           .replacingOccurrences(of: "my recent photos", with: "the scope I chose")],
+                thens: ["0001.1": "the grid shows my recent photos", "0002.1": "the grid shows the scope I chose"])
+        ]
+
+        @Test(arguments: numberedCases) func test0020_7(_ numbered: NumberedCase) throws {
+            let repo = try Repo()
+            let coverage = numbered.thens.keys.sorted().map { #""\#($0)": ["Sources/Grid.swift"]"# }
+            try repo.writes(["docs/requirements/coverage.json": "{\(coverage.joined(separator: ", "))}"])
+            var files = ["Sources/Grid.swift": "let grid = 1\n"]
+            for (name, doc) in numbered.docs { files["docs/requirements/\(name)"] = doc }
+            try repo.commits(files, at: "2026-10-01T09:00:00Z")
+            let history = try #require(StorybookHistoryReader.read(repo.folder))
+            for (id, then) in numbered.thens {
+                #expect(history.acceptances[id]?.then == then, "\(id)")
+            }
+            if numbered.docs.values.allSatisfy({ $0.contains("# 0001 Grid") }) {
+                #expect(history.requirements?["0001"] == "Grid")
+            }
         }
 
         @Test func test0015_7() throws {
