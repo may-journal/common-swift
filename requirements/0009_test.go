@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -51,7 +54,39 @@ func storybookApp(t *testing.T) (string, string, int) {
 func Test0009_1(t *testing.T) {
 	t.Parallel()
 	_, out, code := storybookApp(t)
-	sees(t, out, code, 0, "Build complete", "common-swift at 1.0.0")
+	sees(t, out, code, 0, "Build complete", "common-swift at 1.0.0", "swift-storybook at 3.")
+	if got, want := storybookAt.FindStringSubmatch(out), newestStorybook(t); got == nil || got[1] != want {
+		t.Errorf("resolved swift-storybook %v, want the newest 3.x release %s:\n%s", got, want, out)
+	}
+}
+
+// storybookAt reads the swift-storybook version SwiftPM printed for the build.
+var storybookAt = regexp.MustCompile(`swift-storybook at (\d+\.\d+\.\d+)`)
+
+// newestStorybook is the highest 3.x release tag swift-storybook publishes,
+// which the manifest's `from: "3.4.0"` lets an app resolve.
+func newestStorybook(t *testing.T) string {
+	t.Helper()
+	out, code := run(t, t.TempDir(), nil, "git", "ls-remote", "--tags", "--refs", "https://github.com/eure/swift-storybook")
+	if code != 0 {
+		t.Fatalf("listing swift-storybook tags failed:\n%s", out)
+	}
+	tags := releaseTag.FindAllStringSubmatch(out, -1)
+	if len(tags) == 0 {
+		t.Fatalf("swift-storybook publishes no 3.x release tag:\n%s", out)
+	}
+	newest := slices.MaxFunc(tags, func(a, b []string) int {
+		return slices.Compare([]int{atoi(a[1]), atoi(a[2])}, []int{atoi(b[1]), atoi(b[2])})
+	})
+	return "3." + newest[1] + "." + newest[2]
+}
+
+// releaseTag matches a plain 3.x release tag such as refs/tags/3.4.0, with no pre-release suffix.
+var releaseTag = regexp.MustCompile(`(?m)refs/tags/v?3\.(\d+)\.(\d+)$`)
+
+func atoi(s string) int {
+	n, _ := strconv.Atoi(s)
+	return n
 }
 
 func Test0009_2(t *testing.T) {

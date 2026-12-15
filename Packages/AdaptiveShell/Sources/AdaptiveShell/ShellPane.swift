@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The pane's content: the picked item's detail, or the app's prompt while nothing is picked.
-/// Either fills the pane.
+/// The pane's content, filling it: the picked item's detail, or the app's prompt while nothing is picked.
+/// The detail keeps its identity as the pick changes, so add `.id(item)` to start each item afresh.
 public struct ShellPane<Item, Detail: View, Empty: View>: View {
     private let selection: Item?
     private let detail: (Item) -> Detail

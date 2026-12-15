@@ -2,7 +2,13 @@ import Observation
 import SwiftUI
 
 /// A request the system asked the app to open, held until the screen that shows it appears.
-/// A cold launch hears a link before the app has loaded, so the request waits here.
+/// A cold launch, a widget or an App Intent can ask before the app has loaded, so the request waits here.
+///
+/// ```swift
+/// let requests = PendingOpen<OpenDay>(read: OpenDay.init(link:))
+///
+/// LibraryView().opensRequests(requests) { coordinator.open($0) }
+/// ```
 @Observable
 @MainActor
 public final class PendingOpen<Request: Equatable> {

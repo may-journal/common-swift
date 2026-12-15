@@ -35,7 +35,8 @@ enum StorybookSettingsPage {
             BookPage(title: "0020.3 Launch a group") { StorybookAcceptanceCard("0020.3") },
             BookPage(title: "0020.4 Number alone") { StorybookAcceptanceCard("0020.4") },
             BookPage(title: "0020.5 Titles recorded") { StorybookAcceptanceCard("0020.5") },
-            BookPage(title: "0020.6 Gherkin Then lines") { StorybookAcceptanceCard("0020.6") }
+            BookPage(title: "0020.6 Gherkin Then lines") { StorybookAcceptanceCard("0020.6") },
+            BookPage(title: "0020.7 Numbered Then lines") { StorybookAcceptanceCard("0020.7") }
         ]
     }
 }

@@ -1,8 +1,9 @@
 #if os(macOS)
     import Foundation
 
-    /// The repo's Swift files that only build the Storybook catalog, which the coverage map leaves out.
-    /// The rule and why it holds are in the package README's Catalog files section.
+    /// The Swift files that only build the Storybook catalog, which the coverage map leaves out: a
+    /// test opening the catalog covers every page. A file importing `Storybook` and naming a
+    /// `BookPage` or the `StorybookConfiguration` counts, and so does a folder of mostly such files.
     public struct StorybookCatalogFiles: Sendable {
         /// The catalog's repo-relative paths the rule finds.
         public let paths: Set<String>

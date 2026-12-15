@@ -3,7 +3,7 @@ import Storybook
 import StorybookKit
 import SwiftUI
 
-/// The demo's root, drawn by AdaptiveShell. The packages fill the sidebar, and ShellPane shows the
+/// AdaptiveShell draws the demo's root. The packages fill the sidebar, and ShellPane shows the
 /// picked one beside it; a phone pushes it over the list instead.
 public struct DemoRoot: View {
     private let storybook: StorybookAvailability

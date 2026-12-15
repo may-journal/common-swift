@@ -1,5 +1,15 @@
 /// The one row an app writes into a day. It holds the sender, a one-line title, a kicker and the
 /// link that opens the sender at that day.
+///
+/// ```swift
+/// let day = DayKey(photo.creationDate)            // "2026-12-12", as Captions' day line keys it
+/// let row = DayRow(
+///     sender: .captions, day: day, title: "Jo found the last good squash",
+///     kicker: "4 photos, 3 with words", item: photo.localIdentifier)
+///
+/// DayRowView(row)     // a tap opens Captions at that day, and at the photo
+/// DayChip(day)        // a tap returns to that day in May Calendar
+/// ```
 public struct DayRow: Hashable, Identifiable, Codable, Sendable {
     /// One line, such as "Dinner groceries".
     public let title: String
