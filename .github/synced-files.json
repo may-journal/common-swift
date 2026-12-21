@@ -1,5 +1,4 @@
 {
-  "source": "may-journal/.github",
   "files": {
     ".fitness-hooks/commit-msg": "d98eefc34e56bd4fbceb722e4b820acbfa36e1b0",
     ".fitness-hooks/pre-commit": "814e95097902f6b6101860bc75b7fe573fae6e66",
@@ -19,5 +18,6 @@
     ".github/workflows/issue-check.yml": "16f1df688714a4341185bef7f0bd3bd9f88ffbde",
     ".github/workflows/release-please.yml": "59fc16ae3932f291f4a796bf77e40bfaddc8ab39",
     "release-please-config.json": "6db5a4ce3a5eaf34d9fb6ad8ccc8547a36fb3947"
-  }
+  },
+  "source": "may-journal/.github"
 }
