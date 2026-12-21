@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.2](https://github.com/may-journal/common-swift/compare/v1.12.1...v1.12.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build against Storybook 3.4 and pass every fitness check on main ([#104](https://github.com/may-journal/common-swift/issues/104)) ([bb20709](https://github.com/may-journal/common-swift/commit/bb20709273c32f068665cbfd5226e5ebe423e601))
+* **storybook:** read numbered acceptances from requirement docs ([#101](https://github.com/may-journal/common-swift/issues/101)) ([87cc4be](https://github.com/may-journal/common-swift/commit/87cc4be3ae619441bf402600cf0e0474accf45b0))
+
 ## [1.12.1](https://github.com/may-journal/common-swift/compare/v1.12.0...v1.12.1) (2026-11-27)
 
 
