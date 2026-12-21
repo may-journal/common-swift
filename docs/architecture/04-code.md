@@ -56,9 +56,3 @@ Numbers on classes and letters on relationships match the callout table. See [02
 | B   | The change adds its entry. | The entry feeds the release. |
 | C   | The entry names what a release holds. | The release notes come from entries. |
 | D   | Green checks allow the release. | Nothing red is delivered. |
-
-## Tests
-
-Each package runs `swift test` in its own folder, so a package proves its requirements alone.
-
-The root requirements in `docs/requirements` have one Go test each in `requirements/`. Run them with `go -C requirements test ./...`; the Fitness suite runs them too. Each test copies the repo, runs git and fitness there as a contributor does, and replays GitHub's answers.
