@@ -25,6 +25,7 @@ releases
          2. THEN it writes a plain `vX.Y.Z` tag
 3. Other workflows leave main alone
    1. GIVEN Contributor has every other workflow in the repo
+   2. GIVEN one of them is the shared router caller
       1. WHEN GitHub runs one
          1. THEN it writes no file of main
          2. THEN at most merging a pull request the owner approved or completing Dependabot's pull request
