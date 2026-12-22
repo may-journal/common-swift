@@ -1,6 +1,7 @@
 // swift-tools-version: 6.3
-// An app depends on this repo by URL, and SwiftPM reads only this root manifest. It lists each
-// package's products by path; each folder under Packages/ keeps its own manifest and tests.
+// An app depends on this repo by URL, and SwiftPM reads only this root manifest,
+// which lists each package's products by path.
+// Each folder under Packages/ keeps its own manifest and tests, so `swift test` there proves that package alone.
 import PackageDescription
 
 // An app adds this line to its own manifest's dependencies:
