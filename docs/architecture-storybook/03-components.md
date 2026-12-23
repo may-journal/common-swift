@@ -75,5 +75,5 @@ Numbers on nodes and letters on arrows match the callout table.
 | D   | Shows the catalog, opened at the page a launch named. | Every way in shows the same catalog. |
 | E   | Reads the launch arguments once per launch. | A header tap is not undone on redraw. |
 | F   | Lists every preview and the app's own pages. | The app keeps no list of previews. |
-| G   | Badges each page from the acceptance its name starts with. | Testers check the latest work first. |
-| H   | Titles each group from its doc, and pages draw their branches. | An uncommitted doc shows too. |
+| G   | Badges each page from the acceptance its name starts with, also a page for one WHEN. | Testers check the latest work first. |
+| H   | Titles each group and each heading over nested pages. | An uncommitted doc shows too. |

@@ -49,11 +49,15 @@ struct StorybookNavigator: View {
             ForEach(visibleGroups) { group in
                 Section {
                     groupRow(group)
-                    ForEach(group.pages) { page in
-                        StorybookPageRow(page: page, catalog: catalog)
-                            .tag(StorybookSelection.page(page.id))
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { open(.page(page.id)) }
+                    ForEach(catalog.clusters(of: group.pages)) { cluster in
+                        if let heading = cluster.heading { acceptanceRow(heading) }
+                        ForEach(cluster.pages) { page in
+                            StorybookPageRow(page: page, catalog: catalog)
+                                .padding(.leading, cluster.heading == nil ? 0 : 16)
+                                .tag(StorybookSelection.page(page.id))
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { open(.page(page.id)) }
+                        }
                     }
                 } header: {
                     Text(group.title)
@@ -84,6 +88,15 @@ struct StorybookNavigator: View {
         Button(StorybookWords.done, systemImage: "xmark", action: close)
             .keyboardShortcut(.cancelAction)
             .accessibilityIdentifier("storybook.close")
+    }
+
+    /// The acceptance whose nested pages follow it. It opens nothing itself.
+    private func acceptanceRow(_ heading: String) -> some View {
+        Text(verbatim: heading)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .selectionDisabled()
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// The group's pages side by side, as many across as the device has room for.
@@ -132,7 +145,8 @@ struct StorybookNavigator: View {
         ContentUnavailableView(title, systemImage: symbol, description: Text(detail))
     }
 
-    /// The groups whose titles contain the search text, and the pages whose names or files do.
+    /// The groups whose titles contain the search text, and the pages whose names, files or
+    /// acceptance headings do.
     private var visibleGroups: [StorybookCatalog.Group] {
         guard query.isEmpty == false else { return catalog.groups }
         return catalog.groups.compactMap { group in
@@ -140,6 +154,7 @@ struct StorybookNavigator: View {
             let pages = group.pages.filter {
                 $0.title.localizedStandardContains(query)
                     || StorybookCatalog.component(of: $0).localizedStandardContains(query)
+                    || catalog.heading(of: $0)?.localizedStandardContains(query) == true
             }
             return pages.isEmpty ? nil : .init(id: group.id, title: group.title, pages: pages)
         }

@@ -19,7 +19,8 @@ enum StorybookRequirementDoc {
         var seen: Set<String> = []
         let blocks = acceptances(in: body).filter { seen.insert($0.id).inserted }
         return StorybookRequirements(
-            titles: titles(in: body), branches: blocks.flatMap(\.branches), texts: texts(in: body))
+            titles: titles(in: body), branches: blocks.flatMap(\.branches), texts: texts(in: body),
+            names: Dictionary(blocks.map { ($0.id, $0.name) }) { first, _ in first }.filter { !$0.value.isEmpty })
     }
 
     /// Each acceptance's lines by its ID, the first of two with one ID. Indents and blank lines
@@ -28,9 +29,10 @@ enum StorybookRequirementDoc {
         Dictionary(acceptances(in: body).map { ($0.id, $0.text) }) { first, _ in first }
     }
 
-    /// One acceptance: its ID, all its lines, its Then line without "Then", and its branches.
+    /// One acceptance: its ID, name, all its lines, its Then line without "Then", and its branches.
     struct Block: Equatable {
         let id: String
+        let name: String
         let text: String
         let then: String
         let branches: [StorybookRequirements.Branch]
@@ -41,12 +43,13 @@ enum StorybookRequirementDoc {
         var blocks: [Block] = []
         var id: String?
         var heading = ""
+        var name = ""
         var lines: [Substring] = []
         func finish() {
             guard let id else { return }
-            let text = ([heading] + lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
-                .filter { !$0.isEmpty }.joined(separator: "\n")
-            blocks.append(Block(id: id, text: text, then: then(in: lines), branches: branches(of: id, in: lines)))
+            let text = text(heading, lines)
+            blocks.append(Block(
+                id: id, name: name, text: text, then: then(in: lines), branches: branches(of: id, in: lines)))
         }
         var inGherkin = false
         var place = Place()
@@ -58,10 +61,11 @@ enum StorybookRequirementDoc {
                     finish()
                     id = nil
                     inGherkin = false
-                } else if let match = trimmed.wholeMatch(of: /SCENARIO:\s*([0-9]{4}\.[0-9]+)(?:\s.*)?/) {
+                } else if let match = trimmed.wholeMatch(of: /SCENARIO:\s*([0-9]{4}\.[0-9]+)(?:\s+(.*))?/) {
                     finish()
                     id = String(match.output.1)
                     heading = trimmed
+                    name = String(match.output.2 ?? "")
                     lines = []
                 } else {
                     lines.append(line)
@@ -70,10 +74,11 @@ enum StorybookRequirementDoc {
                 finish()
                 id = nil
                 inGherkin = true
-            } else if let found = place.itemID(of: line, trimmed) {
+            } else if let found = place.item(of: line, trimmed) {
                 finish()
-                id = found
+                id = found.id
                 heading = trimmed
+                name = found.name
                 lines = []
             } else if line.first == " " || line.first == "\t" {
                 lines.append(line)
@@ -85,6 +90,12 @@ enum StorybookRequirementDoc {
         }
         finish()
         return blocks
+    }
+
+    /// An acceptance's heading and lines as one text, without indents and blank lines.
+    private static func text(_ heading: String, _ lines: [Substring]) -> String {
+        ([heading] + lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+            .filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     /// Where a line sits in the docs: the number from the current doc's `# 0006` title, and whether it is
@@ -108,13 +119,13 @@ enum StorybookRequirementDoc {
             }
         }
 
-        /// The acceptance ID a `- 0006.3` bullet or an unindented `3. Title` item under Requirements starts.
-        func itemID(of line: Substring, _ trimmed: String) -> String? {
-            if let match = line.wholeMatch(of: /- ([0-9]{4}\.[0-9]+)\s*/) { return String(match.output.1) }
+        /// The acceptance a `- 0006.3` bullet or an unindented `3. Title` item under Requirements starts.
+        func item(of line: Substring, _ trimmed: String) -> (id: String, name: String)? {
+            if let match = line.wholeMatch(of: /- ([0-9]{4}\.[0-9]+)\s*/) { return (String(match.output.1), "") }
             guard inRequirements, !inFence, let number, line.first != " ", line.first != "\t",
-                let match = trimmed.wholeMatch(of: /([0-9]+)\. .+/)
+                let match = trimmed.wholeMatch(of: /([0-9]+)\. +(.+)/)
             else { return nil }
-            return "\(number).\(match.output.1)"
+            return ("\(number).\(match.output.1)", String(match.output.2))
         }
     }
 

@@ -57,7 +57,7 @@ struct StorybookGridView: View {
     /// and caption. The preview takes no touches, so a tap anywhere on the card opens the
     /// page, where the preview can be used.
     private func card(_ page: BookPage, height: CGFloat) -> some View {
-        let id = StorybookCatalog.acceptanceID(of: page)
+        let id = StorybookCatalog.pageID(of: page)?.description
         let badge = catalog.badge(of: page)
         return Button {
             selection = .page(page.id)
