@@ -32,12 +32,22 @@ struct StorybookCatalog {
         let pages: [BookPage]
     }
 
+    /// Pages that stand together in a group. An acceptance's nested pages share a heading, and any
+    /// other page stands alone without one.
+    struct Cluster: Identifiable {
+        let id: String
+        let heading: String?
+        let pages: [BookPage]
+    }
+
     let store: BookStore
     let groups: [Group]
     /// Every page in sidebar order, for previous and next.
     let pages: [BookPage]
     /// When each acceptance was added and changed, for the pages' badges.
     let history: StorybookHistory?
+    /// The docs on disk, which name each acceptance and word each WHEN.
+    let requirements: StorybookRequirements?
     /// The title of the group each page sits under, for the page's header.
     private let titles: [DeclarationIdentifier: String]
 
@@ -45,6 +55,7 @@ struct StorybookCatalog {
         pages added: [BookPage], history: StorybookHistory? = nil, requirements: StorybookRequirements? = nil
     ) {
         self.history = history
+        self.requirements = requirements
         // The docs on disk name a requirement before its commit does.
         let docTitles = requirements?.titles ?? history?.requirements ?? [:]
         // The store holds only the host's pages, so a launch can never select a hidden one.
@@ -77,10 +88,33 @@ struct StorybookCatalog {
         return history?.badge(for: id)
     }
 
-    /// The Then line of the acceptance a page shows, if the build bundled its history.
-    func then(of page: BookPage) -> String? {
-        guard let id = Self.acceptanceID(of: page) else { return nil }
-        return history?.acceptances[id]?.then
+    /// The THEN lines a page proves: those of the WHEN its name gives, or else its acceptance's
+    /// first. A build that bundled neither the docs nor history has none.
+    func thens(of page: BookPage) -> [String] {
+        guard let id = Self.pageID(of: page) else { return [] }
+        if id.isNested { return requirements?.branch(id.description)?.thens ?? [] }
+        return (history?.acceptances[id.acceptance]?.then).map { [$0] } ?? []
+    }
+
+    /// The heading over a nested page: its acceptance's ID and name, or the ID alone in a build
+    /// without the docs. Any other page has none.
+    func heading(of page: BookPage) -> String? {
+        guard let id = Self.pageID(of: page), id.isNested else { return nil }
+        return requirements?.heading(of: id.acceptance) ?? id.acceptance
+    }
+
+    /// `pages` in their order, with each acceptance's nested pages joined under one heading.
+    func clusters(of pages: [BookPage]) -> [Cluster] {
+        var clusters: [Cluster] = []
+        for page in pages {
+            let heading = heading(of: page)
+            if let heading, let last = clusters.last, last.heading == heading {
+                clusters[clusters.count - 1] = Cluster(id: last.id, heading: heading, pages: last.pages + [page])
+            } else {
+                clusters.append(Cluster(id: "\(page.id)", heading: heading, pages: [page]))
+            }
+        }
+        return clusters
     }
 
     func page(_ id: DeclarationIdentifier?) -> BookPage? {
@@ -147,18 +181,28 @@ struct StorybookCatalog {
     /// The page's name within its component, so the header never repeats the component. A page
     /// named by an acceptance shows its label, or the ID when it has none.
     static func shortTitle(of page: BookPage) -> String {
-        if let id = acceptanceID(of: page) {
-            let label = page.title.dropFirst(id.count).trimmingCharacters(in: .whitespaces)
-            return label.isEmpty ? id : label
+        if let id = pageID(of: page) {
+            let label = page.title.dropFirst(id.description.count).trimmingCharacters(in: .whitespaces)
+            return label.isEmpty ? id.description : label
         }
         guard let range = componentSeparator(in: page) else { return page.title }
         return String(page.title[range.upperBound...])
     }
 
-    /// The acceptance a page's name starts with, such as "0006.3" in "0006.3 unlocked".
+    /// The page's name where no ID chip stands beside it. A nested page keeps its ID, since two of
+    /// them may share a label.
+    static func fullTitle(of page: BookPage) -> String {
+        pageID(of: page)?.isNested == true ? page.title : shortTitle(of: page)
+    }
+
+    /// The ID a page's name starts with, or nil for a component's page.
+    static func pageID(of page: BookPage) -> StorybookPageID? {
+        StorybookPageID(pageName: page.title)
+    }
+
+    /// The acceptance a page belongs to: "0006.3" for "0006.3 unlocked" and "0006.3.2 locked".
     static func acceptanceID(of page: BookPage) -> String? {
-        guard let match = page.title.prefixMatch(of: /[0-9]{4}\.[0-9]+(?= |$)/) else { return nil }
-        return String(match.output)
+        pageID(of: page)?.acceptance
     }
 
     /// Where a named page's component ends. An unnamed `#Preview` is titled "line: 42" by
@@ -182,16 +226,13 @@ struct StorybookCatalog {
         }
     }
 
-    /// By acceptance number, so 0002.10 follows 0002.9; pages of one acceptance in source order.
+    /// By each number of the ID, so 0002.10 follows 0002.9, and 0002.1.10 follows 0002.1.9. Pages of
+    /// one ID stay in source order.
     private static func acceptanceOrder(_ lhs: BookPage, _ rhs: BookPage) -> Bool {
-        let left = acceptanceNumber(of: lhs)
-        let right = acceptanceNumber(of: rhs)
-        return left == right ? sourceOrder(lhs, rhs) : left < right
-    }
-
-    /// The number after the dot in a page's acceptance: 10 for "0002.10".
-    private static func acceptanceNumber(of page: BookPage) -> Int {
-        Int(acceptanceID(of: page)?.split(separator: ".").last ?? "") ?? 0
+        guard let left = pageID(of: lhs), let right = pageID(of: rhs), left != right else {
+            return sourceOrder(lhs, rhs)
+        }
+        return left < right
     }
 
     private static func sourceOrder(_ lhs: BookPage, _ rhs: BookPage) -> Bool {

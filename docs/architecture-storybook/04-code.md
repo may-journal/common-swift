@@ -37,6 +37,7 @@ classDiagram
     class StorybookRequirements["8 StorybookRequirements"] {
         +titles
         +branches
+        +names
         +bundled
         +branch(id)
     }
@@ -95,7 +96,7 @@ Numbers on classes and letters on relationships match the callout table.
 | 5   | The modifier holding the one cover, the shake and ⌥⌘⇧D. | Every way in meets here. |
 | 6   | A header choice saved per launch, such as the device frame. | Arguments and buttons set one value. |
 | 7   | The build's commit and date, and each acceptance's newest change to the files its test covers, from the plugin. | A page earns New or Changed, aged at the build. |
-| 8   | The titles and the WHEN and THEN lines of the docs on disk, from the plugin. | It needs no git history. |
+| 8   | The titles, acceptance names and the WHEN and THEN lines of the docs on disk, from the plugin. | It needs no git history. |
 | 9   | The view a page gives its branch IDs and content. | The doc's words live in one place. |
 | A   | Asks the gate once, again after a failed answer. | Offline launches recover. |
 | B   | Reads the host's configuration. | Labels come from the host. |
@@ -103,7 +104,7 @@ Numbers on classes and letters on relationships match the callout table.
 | D   | Opens the cover when the availability says so. | No second cover. |
 | E   | Applies each `--storybook-*` argument once. | Header taps hold after redraws. |
 | F   | Carries the bundled history, or none from a shallow clone. | No page shows a wrong New. |
-| G   | Titles the catalog's groups. | A renamed doc shows before its commit. |
+| G   | Titles the catalog's groups and the headings over nested pages. | A renamed doc shows before its commit. |
 | H   | Looks up each ID, and says so when one is missing. | A page and its doc cannot drift unseen. |
 
 ## Tests

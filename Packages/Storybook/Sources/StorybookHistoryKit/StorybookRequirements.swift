@@ -7,10 +7,13 @@ public struct StorybookRequirements: Codable, Equatable, Sendable {
     public var titles: [String: String]
     /// Every acceptance's branches, in the order the docs list them.
     public var branches: [Branch]
+    /// Each acceptance's name by its ID, such as "Color" for the item "1. Color". A bullet has none.
+    public var names: [String: String]
 
-    public init(titles: [String: String], branches: [Branch]) {
+    public init(titles: [String: String], branches: [Branch], names: [String: String] = [:]) {
         self.titles = titles
         self.branches = branches
+        self.names = names
     }
 
     /// One WHEN of an acceptance and the THEN lines under it, as the doc's Markdown.
@@ -37,6 +40,12 @@ public struct StorybookRequirements: Codable, Equatable, Sendable {
     /// The branches of the acceptance `id` names, in the doc's order.
     public func branches(of id: String) -> [Branch] {
         branches.filter { $0.id.hasPrefix("\(id).") }
+    }
+
+    /// The heading over the nested pages of an acceptance: its ID and name, or the ID alone when the
+    /// docs name none.
+    public func heading(of acceptance: String) -> String {
+        names[acceptance].map { "\(acceptance) \($0)" } ?? acceptance
     }
 
     /// The file the build plugin writes and a host bundles.

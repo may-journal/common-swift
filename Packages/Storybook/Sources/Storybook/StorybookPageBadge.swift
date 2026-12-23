@@ -167,16 +167,16 @@ struct StorybookPageRow: View {
     let catalog: StorybookCatalog
 
     var body: some View {
-        if let id = StorybookCatalog.acceptanceID(of: page) {
+        if let id = StorybookCatalog.pageID(of: page) {
             StorybookBadgeView(
-                catalog.badge(of: page), id: id, label: StorybookCatalog.shortTitle(of: page))
+                catalog.badge(of: page), id: id.description, label: StorybookCatalog.shortTitle(of: page))
         } else {
             Text(StorybookCatalog.shortTitle(of: page))
         }
     }
 }
 
-/// Above an acceptance's page while the header's Freshness is on: its chip, label, Then line,
+/// Above an acceptance's page while the header's Freshness is on: its chip, label, THEN lines,
 /// dates and a five-week age scale. Without history the chip is dashed and the scale empty.
 struct StorybookAcceptanceStrip: View {
     let page: BookPage
@@ -186,19 +186,20 @@ struct StorybookAcceptanceStrip: View {
     private var freshness: StorybookFreshnessSetting = .hidden
 
     var body: some View {
-        if freshness == .shown, let id = StorybookCatalog.acceptanceID(of: page) {
+        if freshness == .shown, let id = StorybookCatalog.pageID(of: page) {
             let badge = catalog.badge(of: page)
+            let thens = catalog.thens(of: page)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    StorybookIDChip(id: id, badge: badge, large: true)
+                    StorybookIDChip(id: id.description, badge: badge, large: true)
                     Text(StorybookCatalog.shortTitle(of: page))
                         .font(.title3.weight(.semibold))
                         .lineLimit(1)
                 }
-                if let then = catalog.then(of: page) {
-                    Text(verbatim: then).font(.subheadline)
+                ForEach(thens.indices, id: \.self) {
+                    Text(AttributedString(docWords: thens[$0])).font(.subheadline)
                 }
-                dates(badge, id: id)
+                dates(badge)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 VStack(spacing: 4) {
@@ -226,8 +227,8 @@ struct StorybookAcceptanceStrip: View {
 
     /// "Changed Oct 30, 2026 · 3 commits ago", led by New in this build when it is. Without
     /// history it says why there is no age.
-    @ViewBuilder private func dates(_ badge: StorybookBadge?, id: String) -> some View {
-        if let acceptance = catalog.history?.acceptances[id] {
+    @ViewBuilder private func dates(_ badge: StorybookBadge?) -> some View {
+        if let id = StorybookCatalog.acceptanceID(of: page), let acceptance = catalog.history?.acceptances[id] {
             HStack(spacing: 4) {
                 if badge == .new {
                     Text(StorybookWords.new).fontWeight(.semibold).foregroundStyle(.primary)

@@ -124,6 +124,7 @@
             try repo.writes(["docs/requirements/0001-diary.md": doc, "docs/requirements/template.md": Self.numbered])
             let read = StorybookRequirementsReader.read(repo.folder)
             #expect(read.branches == branches)
+            #expect(read.names == ["0001.1": "Reading", "0001.2": "Writing"])
             #expect(read.branches(of: "0001.1").map(\.id) == ["0001.1.1", "0001.1.2", "0001.1.3"])
         }
 
