@@ -118,7 +118,9 @@ public final class StorybookAvailability {
     var catalog: StorybookCatalog {
         if let scanned { return scanned }
         StorybookSettings.apply(configuration.arguments, to: defaults)
-        let catalog = StorybookCatalog(pages: configuration.pages(), history: configuration.history)
+        let catalog = StorybookCatalog(
+            pages: configuration.pages(), history: configuration.history,
+            requirements: configuration.requirements)
         scanned = catalog
         return catalog
     }

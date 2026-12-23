@@ -29,8 +29,8 @@ requirements with pages in the catalog
    1. GIVEN App maintainer ships a Debug build with a requirement's pages
       1. WHEN I launch it with `--storybook` naming that requirement group's title
          1. THEN the group's pages show side by side
-4. A build without history titles groups by number
-   1. GIVEN App maintainer ships a build without git history
+4. A build without titles groups by number
+   1. GIVEN App maintainer ships a build without the StorybookHistory plugin
       1. WHEN I look over the catalog's groups
          1. THEN each requirement's group is titled by its number alone
 5. The history tool records doc titles

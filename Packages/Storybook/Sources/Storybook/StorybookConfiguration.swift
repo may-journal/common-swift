@@ -19,6 +19,9 @@ public struct StorybookConfiguration {
     /// When each acceptance was added and changed, which the StorybookHistory plugin bundles.
     /// Without it no page shows a badge.
     public var history: StorybookHistory?
+    /// The requirement docs on disk at build time, which the same plugin bundles. They title the
+    /// catalog's groups; without them the history's committed titles do.
+    public var requirements: StorybookRequirements?
 
     public init(
         labels: StorybookLabels = StorybookLabels(),
@@ -26,7 +29,8 @@ public struct StorybookConfiguration {
         version: String = StorybookConfiguration.bundleVersion(),
         pages: @escaping @MainActor () -> [BookPage] = { [] },
         arguments: [String] = ProcessInfo.processInfo.arguments,
-        history: StorybookHistory? = .bundled()
+        history: StorybookHistory? = .bundled(),
+        requirements: StorybookRequirements? = .bundled
     ) {
         self.labels = labels
         self.identifiers = identifiers
@@ -34,6 +38,7 @@ public struct StorybookConfiguration {
         self.pages = pages
         self.arguments = arguments
         self.history = history
+        self.requirements = requirements
     }
 
     /// "1.0.0 (42)": the marketing version, then the build number.

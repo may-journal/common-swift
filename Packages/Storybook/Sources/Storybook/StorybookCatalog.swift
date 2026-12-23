@@ -41,8 +41,12 @@ struct StorybookCatalog {
     /// The title of the group each page sits under, for the page's header.
     private let titles: [DeclarationIdentifier: String]
 
-    init(pages added: [BookPage], history: StorybookHistory? = nil) {
+    init(
+        pages added: [BookPage], history: StorybookHistory? = nil, requirements: StorybookRequirements? = nil
+    ) {
         self.history = history
+        // The docs on disk name a requirement before its commit does.
+        let docTitles = requirements?.titles ?? history?.requirements ?? [:]
         // The store holds only the host's pages, so a launch can never select a hidden one.
         let hosts = (Self.pages(in: Book.allBookPreviews() ?? []) + added).filter(Self.isHosts)
         store = BookStore(book: Book(title: StorybookWords.name) { hosts })
@@ -50,7 +54,7 @@ struct StorybookCatalog {
         let named = Dictionary(grouping: hosts.filter { Self.acceptanceID(of: $0) != nil }, by: Self.requirement)
             .sorted { $0.key < $1.key }
             .map {
-                Group(id: $0.key, title: Self.title(of: $0.key, in: history),
+                Group(id: $0.key, title: Self.title(of: $0.key, in: docTitles),
                       pages: $0.value.sorted(by: Self.acceptanceOrder))
             }
         let others = Dictionary(grouping: hosts.filter { Self.acceptanceID(of: $0) == nil }, by: Self.component)
@@ -126,8 +130,8 @@ struct StorybookCatalog {
 
     /// A requirement's group title: its number and its doc's title, or its number alone when the
     /// build bundled no titles.
-    static func title(of requirement: String, in history: StorybookHistory?) -> String {
-        guard let title = history?.requirements?[requirement] else { return requirement }
+    static func title(of requirement: String, in titles: [String: String]) -> String {
+        guard let title = titles[requirement] else { return requirement }
         return "\(requirement) \(title)"
     }
 

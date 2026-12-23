@@ -469,6 +469,42 @@
         }
       }
     },
+    "sentence.branch.empty" : {
+      "comment" : "Error on a Storybook page: it left out one branch of its requirement",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page shows nothing for this branch."
+          }
+        }
+      }
+    },
+    "sentence.branch.noDocs" : {
+      "comment" : "Error on a Storybook page: the app was built without the plugin that bundles the docs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This build has no requirement docs. Add the StorybookHistory plugin to the app."
+          }
+        }
+      }
+    },
+    "sentence.branch.unknown" : {
+      "comment" : "Error on a Storybook page: the ID of a requirement branch the docs do not hold",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not in the requirement docs."
+          }
+        }
+      }
+    },
     "sentence.manyPages" : {
       "comment" : "Sentence: a Storybook launch named a page that several previews share",
       "extractionState" : "manual",
