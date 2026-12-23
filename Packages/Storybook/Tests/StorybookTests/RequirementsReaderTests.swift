@@ -152,4 +152,68 @@
             try launch.quits()
         }
     }
+
+    /// Requirement 0023: a page whose acceptance no commit holds as worded says so.
+    extension StorybookTests.Changed {
+        @Test func test0023_1() async throws {
+            let doc = "docs/requirements/0020-pages.md"
+            let committed = Folder.doc("0020 Pages", when: "I look")
+            let kept = "2. Full\n   1. GIVEN I read\n      1. WHEN I look\n         1. THEN it is full\n"
+            let reworded = committed.replacingOccurrences(of: "it is ink", with: "it is blue")
+            let repo = try Repo()
+            try repo.writes([
+                StorybookHistoryReader.coverage: #"{"0020.1": ["Card.swift"], "0020.2": ["Card.swift"]}"#
+            ])
+            try repo.commits(
+                [doc: committed + kept, "Card.swift": "let card = 1\n"], at: "2026-10-01T09:00:00Z")
+            try repo.writes([
+                doc: reworded + kept,
+                "docs/requirements/0008-new.md": Folder.doc("0008 New", when: "I look")
+                    + "2. Sample\n   1. GIVEN I read\n      1. WHEN I look\n         1. THEN it is new\n"
+            ])
+            let history = StorybookHistoryReader.read(repo.folder)
+            let requirements = StorybookRequirementsReader.read(repo.folder)
+            let card = StorybookTests.Grouping.card
+            for (group, cards) in [
+                ("0020", [card("empty", "0020.1", .uncommitted), card("full", "0020.2", .new)]),
+                ("0008", [card("sample", "0008.2", .uncommitted)])
+            ] {
+                let launch = try Launch(
+                    .debug, arguments: ["--storybook", group], history: history, requirements: requirements,
+                    pages: { StorybookTests.Grouping.pages })
+                for card in cards { try await launch.user.sees(card) }
+                try launch.quits()
+            }
+            let page = try Launch(
+                .debug, arguments: ["--storybook", "0020.1 empty"] + Self.freshness, history: history,
+                requirements: requirements, pages: { StorybookTests.Grouping.pages })
+            try await page.user.sees(.text("it is blue"))
+            try await page.user.doesNotSee(.text(StorybookWords.changedOn(try #require(history).buildDate)))
+            try page.quits()
+        }
+
+        /// The badge words a build of `folder` shows on the page of 0020.1.
+        static func sees(_ badge: StorybookBadge?, in folder: URL) async throws {
+            let launch = try Launch(
+                .debug, arguments: ["--storybook", "0020"], history: StorybookHistoryReader.read(folder),
+                requirements: StorybookRequirementsReader.read(folder), pages: { StorybookTests.Grouping.pages })
+            try await launch.user.sees(StorybookTests.Grouping.card("empty", "0020.1", badge))
+            try launch.quits()
+        }
+
+        static let docs = ["docs/requirements/0020-pages.md": Folder.doc("0020 Pages", when: "I look")]
+
+        @Test func test0023_3() async throws {
+            let repo = try Repo()
+            try repo.commits(Self.docs, at: "2026-10-01T09:00:00Z")
+            try await Self.sees(.undated, in: repo.folder)
+        }
+
+        @Test func test0023_4() async throws {
+            let repo = try Repo()
+            try repo.commits(Self.docs, at: "2026-10-01T09:00:00Z")
+            try repo.commits(["Card.swift": "let card = 1\n"], at: "2026-10-02T09:00:00Z")
+            try await Self.sees(nil, in: Repo(cloning: repo, depth: 1).folder)
+        }
+    }
 #endif

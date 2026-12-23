@@ -33,7 +33,7 @@
             }
             return StorybookHistory(
                 commit: head.hash, buildDate: head.date, acceptances: acceptances,
-                requirements: StorybookRequirementDoc.titles(in: docs))
+                requirements: StorybookRequirementDoc.titles(in: docs), texts: StorybookRequirementDoc.texts(in: docs))
         }
 
         /// One mainline commit: its hash and author date, from a `%H %aI` line.

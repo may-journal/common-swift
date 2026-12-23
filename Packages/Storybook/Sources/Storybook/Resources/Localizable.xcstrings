@@ -85,6 +85,30 @@
         }
       }
     },
+    "badge.undated" : {
+      "comment" : "Caption: no commit holds a test or code of the page's acceptance, so it has no age",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No commit to date it by"
+          }
+        }
+      }
+    },
+    "badge.uncommitted" : {
+      "comment" : "Caption: the page's acceptance is new or reworded on disk, so no commit dates it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not committed yet"
+          }
+        }
+      }
+    },
     "count.pages" : {
       "comment" : "Count: preview pages under a component's name in the Storybook grid",
       "extractionState" : "manual",

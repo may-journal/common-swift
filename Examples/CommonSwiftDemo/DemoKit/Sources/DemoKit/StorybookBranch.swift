@@ -33,7 +33,12 @@ enum StorybookBranchPage {
             },
             BookPage(title: "0022.5 Branch IDs") { StorybookAcceptanceCard("0022.5") },
             BookPage(title: "0022.6 Docs on disk") { StorybookAcceptanceCard("0022.6") },
-            BookPage(title: "0022.7 Titles on disk") { StorybookAcceptanceCard("0022.7") }
+            BookPage(title: "0022.7 Titles on disk") { StorybookAcceptanceCard("0022.7") },
+            BookPage(title: "0023.2 Alone or in the catalog") {
+                sample {
+                    StorybookBranch("0023.2.1") { content }
+                }
+            }
         ]
     }
 

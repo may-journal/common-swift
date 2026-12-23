@@ -94,8 +94,8 @@ Numbers on classes and letters on relationships match the callout table.
 | 4   | The version row and the Storybook row. | An app drops in one view. |
 | 5   | The modifier holding the one cover, the shake and ⌥⌘⇧D. | Every way in meets here. |
 | 6   | A header choice saved per launch, such as the device frame. | Arguments and buttons set one value. |
-| 7   | The build's commit and date, and each acceptance's newest change to the files its test covers, from the plugin. | A page earns New or Changed, aged at the build. |
-| 8   | The titles and the WHEN and THEN lines of the docs on disk, from the plugin. | It needs no git history. |
+| 7   | The build's commit and date, and each acceptance's newest change to the files its test covers, from the plugin. | A page earns New or Changed, aged at the build, or says why it has no age. |
+| 8   | The titles, texts and WHEN and THEN lines of the docs on disk, from the plugin. | It needs no git history. |
 | 9   | The view a page gives its branch IDs and content. | The doc's words live in one place. |
 | A   | Asks the gate once, again after a failed answer. | Offline launches recover. |
 | B   | Reads the host's configuration. | Labels come from the host. |

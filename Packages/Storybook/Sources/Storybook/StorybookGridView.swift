@@ -67,7 +67,7 @@ struct StorybookGridView: View {
                     HStack {
                         StorybookIDChip(id: id, badge: badge)
                         Spacer()
-                        if let badge { StorybookMeter(level: StorybookFreshness(badge).level) }
+                        if let freshness = StorybookFreshness(badge) { StorybookMeter(level: freshness.level) }
                     }
                     .padding(.horizontal, 12)
                     .padding(.top, 10)

@@ -4,6 +4,7 @@ import Testing
 import UITestingLibrary
 
 /// Requirement 0022: a page names a branch by its ID, and Storybook draws the doc's words above it.
+/// Requirement 0023: it draws them the same alone.
 extension StorybookTests {
     @MainActor
     @Suite struct Branches {
@@ -79,6 +80,31 @@ extension StorybookTests {
             try await launch.user.sees(.text(StorybookWords.noRequirements))
             try await launch.user.sees(.text("Dinner at home"))
             try launch.quits()
+        }
+
+        /// How large each line of `branch` draws on the screen `user` sees.
+        static func sizes(of branch: StorybookRequirements.Branch, for user: User) async throws -> [CGSize] {
+            var sizes: [CGSize] = []
+            for text in [branch.id, "WHEN \(branch.when)"] + branch.thens.map({ "THEN \($0)" }) {
+                sizes.append(try await user.sees(.text(text)).frame.size)
+            }
+            return sizes
+        }
+
+        @Test func test0023_2() async throws {
+            let branch = try #require(Self.docs.branch("0001.2.2"))
+            // One width for both, since the catalog's sidebar takes room a preview keeps.
+            let page = {
+                StorybookBranch(branch.id, requirements: Self.docs) { Text("Dinner at home") }.frame(width: 70)
+            }
+            let launch = try Self.opens { page() }
+            let inCatalog = try await Self.sizes(of: branch, for: launch.user)
+            try launch.quits()
+            // A preview draws the view alone, with no catalog around it.
+            let preview = try Screen.render { page() }
+            let alone = try await Self.sizes(of: branch, for: User(preview))
+            #expect(alone == inCatalog)
+            try preview.close()
         }
     }
 }

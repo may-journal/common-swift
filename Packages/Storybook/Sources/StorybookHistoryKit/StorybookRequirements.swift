@@ -7,10 +7,13 @@ public struct StorybookRequirements: Codable, Equatable, Sendable {
     public var titles: [String: String]
     /// Every acceptance's branches, in the order the docs list them.
     public var branches: [Branch]
+    /// Each acceptance's whole text by its ID, which tells whether it changed since its commit.
+    public var texts: [String: String]
 
-    public init(titles: [String: String], branches: [Branch]) {
+    public init(titles: [String: String], branches: [Branch], texts: [String: String] = [:]) {
         self.titles = titles
         self.branches = branches
+        self.texts = texts
     }
 
     /// One WHEN of an acceptance and the THEN lines under it, as the doc's Markdown.

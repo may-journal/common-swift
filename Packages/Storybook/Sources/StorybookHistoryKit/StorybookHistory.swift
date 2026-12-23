@@ -11,14 +11,18 @@ public struct StorybookHistory: Codable, Equatable, Sendable {
     /// Each requirement doc's title by its number, such as "Seeing the Storybook row" for "0006".
     /// A history written before titles were bundled has none.
     public var requirements: [String: String]?
+    /// Each acceptance's text in the build's commit, by its ID, or nil when none was bundled.
+    public var texts: [String: String]?
 
     public init(
-        commit: String, buildDate: Date, acceptances: [String: Acceptance], requirements: [String: String]? = nil
+        commit: String, buildDate: Date, acceptances: [String: Acceptance], requirements: [String: String]? = nil,
+        texts: [String: String]? = nil
     ) {
         self.commit = commit
         self.buildDate = buildDate
         self.acceptances = acceptances
         self.requirements = requirements
+        self.texts = texts
     }
 
     /// The newest mainline change to the source files an acceptance's test covers, and its
@@ -66,12 +70,20 @@ public struct StorybookHistory: Codable, Equatable, Sendable {
     }
 
     /// The badge an acceptance earns: New when the build's commit changed its code, else its
-    /// change and age at the build. An ID the history lacks earns none.
-    public func badge(for id: String) -> StorybookBadge? {
-        guard let acceptance = acceptances[id] else { return nil }
+    /// change and age at the build. One worded unlike its commit is uncommitted.
+    public func badge(for id: String, docs: StorybookRequirements? = nil) -> StorybookBadge {
+        guard matches(docs, id) else { return .uncommitted }
+        guard let acceptance = acceptances[id] else { return .undated }
         if acceptance.changedIn == commit { return .new }
         let age = max(buildDate.timeIntervalSince(acceptance.changed), 0)
         return .changed(acceptance.changed, age: .seconds(age))
+    }
+
+    /// Whether the docs on disk still word an acceptance as its commit does. Without both texts
+    /// there is nothing to compare, so it counts as unchanged.
+    private func matches(_ docs: StorybookRequirements?, _ id: String) -> Bool {
+        guard let docs, let texts else { return true }
+        return docs.texts[id] == texts[id]
     }
 }
 
@@ -80,4 +92,8 @@ public enum StorybookBadge: Equatable, Sendable {
     case new
     /// The day the code changed, and how long before the build's commit that was.
     case changed(Date, age: Duration)
+    /// The acceptance is new or reworded on disk, so no commit holds it as worded.
+    case uncommitted
+    /// No commit holds a test or code of the acceptance, so nothing gives it an age.
+    case undated
 }
