@@ -15,14 +15,14 @@ pages that show a requirement's branches
 ## Requirements
 
 1. A branch shows the doc's words
-   1. GIVEN App maintainer ships a page naming a branch by its ID alone
+   1. GIVEN App maintainer names a branch by its ID alone
       1. WHEN I open that page
          1. THEN it shows the branch's ID
          2. THEN it shows its WHEN line
          3. THEN it shows its THEN lines with links as link text
          4. THEN it shows the content
 2. An unknown ID says so
-   1. GIVEN App maintainer ships a page naming a branch the docs lack
+   1. GIVEN App maintainer names a branch the docs lack
       1. WHEN I open that page
          1. THEN it says the ID is not in the docs
          2. THEN it shows the content
@@ -44,6 +44,7 @@ pages that show a requirement's branches
          1. THEN each WHEN is numbered through its acceptance
          2. THEN GIVENs sharing a WHEN share its ID
          3. THEN each records its WHEN and THEN lines
+         4. THEN each acceptance records its name
 6. A build reads the docs on disk
    1. GIVEN App maintainer has a doc changed since its commit
    2. GIVEN App maintainer has a shallow clone

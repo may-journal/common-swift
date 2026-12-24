@@ -38,7 +38,7 @@ struct StorybookPageView: View {
     /// The page's name may wrap to two lines rather than end in an ellipsis.
     private var header: some View {
         VStack(spacing: 0) {
-            Text(StorybookCatalog.shortTitle(of: page))
+            Text(StorybookCatalog.fullTitle(of: page))
                 .font(.headline)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
@@ -103,7 +103,7 @@ private struct StorybookStepper: View {
                 ForEach(catalog.groups) { group in
                     Section(group.title) {
                         ForEach(group.pages) { page in
-                            Text(StorybookCatalog.shortTitle(of: page))
+                            Text(StorybookCatalog.fullTitle(of: page))
                                 .tag(Optional(StorybookSelection.page(page.id)))
                         }
                     }
@@ -114,7 +114,7 @@ private struct StorybookStepper: View {
         } label: {
             // A compact bar drops the header for its buttons, so the page's name rides here.
             VStack(spacing: 0) {
-                Text(StorybookCatalog.shortTitle(of: page))
+                Text(StorybookCatalog.fullTitle(of: page))
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
                 positionText
@@ -127,7 +127,7 @@ private struct StorybookStepper: View {
 
     /// "Empty, 3 / 12": the page and where it sits, as the picker reads aloud.
     private var pickerValue: String {
-        "\(StorybookCatalog.shortTitle(of: page)), \(position)"
+        "\(StorybookCatalog.fullTitle(of: page)), \(position)"
     }
 
     private var position: String {

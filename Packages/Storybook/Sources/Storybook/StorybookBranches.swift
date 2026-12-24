@@ -112,13 +112,19 @@ private struct StorybookBranchSection: View {
         return content == nil ? StorybookWords.emptyBranch : nil
     }
 
-    /// A line as the doc words it. A web link in it opens; a link to another doc has nowhere to go.
     private func line(_ keyword: String, _ markdown: String) -> some View {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        var words = (try? AttributedString(markdown: markdown, options: options)) ?? AttributedString(markdown)
-        for run in words.runs where run.link?.scheme == nil { words[run.range].link = nil }
-        return Text(AttributedString("\(keyword) ") + words)
+        Text(AttributedString("\(keyword) ") + AttributedString(docWords: markdown))
             .font(.subheadline)
             .foregroundStyle(.secondary)
+    }
+}
+
+extension AttributedString {
+    /// A line as the doc words it. A web link in it opens; a link to another doc has nowhere to go.
+    init(docWords markdown: String) {
+        let options = MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        var words = (try? AttributedString(markdown: markdown, options: options)) ?? AttributedString(markdown)
+        for run in words.runs where run.link?.scheme == nil { words[run.range].link = nil }
+        self = words
     }
 }
