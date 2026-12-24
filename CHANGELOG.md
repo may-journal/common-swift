@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.2](https://github.com/may-journal/common-swift/compare/v1.14.1...v1.14.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **storybook:** list the docs without the macOS file service ([#141](https://github.com/may-journal/common-swift/issues/141)) ([81f0c0f](https://github.com/may-journal/common-swift/commit/81f0c0f04408bb4bf53c7fa14d24e379bcd38a00))
+
 ## [1.14.1](https://github.com/may-journal/common-swift/compare/v1.14.0...v1.14.1) (2026-12-24)
 
 
