@@ -1,5 +1,8 @@
 {
   "checkVersions": {
     "*": "v1"
+  },
+  "requirements": {
+    "testCommand": "failed=0; for package in Packages/* Examples/CommonSwiftDemo/DemoKit; do swift test --package-path \"$package\" || failed=1; done; exit $failed"
   }
 }
