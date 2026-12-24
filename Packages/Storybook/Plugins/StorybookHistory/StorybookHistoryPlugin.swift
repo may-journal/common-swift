@@ -1,4 +1,4 @@
-// cspell:ignore commondir gitdir worktree
+// cspell:ignore closedir commondir gitdir namlen pointee worktree
 import Foundation
 import PackagePlugin
 
@@ -62,9 +62,26 @@ private func nearestDocs(_ folder: URL) -> [URL] {
 /// changes when a doc or the untracked map appears or goes, which reruns a command.
 private func docFiles(_ root: URL) -> [URL] {
     let docs = root.appending(path: "docs/requirements")
-    let names = (try? FileManager.default.contentsOfDirectory(atPath: docs.path)) ?? []
+    let names = names(in: docs)
     return (names.isEmpty ? [] : [docs])
         + names.filter { $0.hasSuffix(".md") || $0 == "coverage.json" }.map { docs.appending(path: $0) }
+}
+
+/// The names in `folder`, or none when it is missing. This reads the folder itself, because
+/// `FileManager` asks a macOS service that a sandbox blocks, which can hang a build.
+private func names(in folder: URL) -> [String] {
+    guard let stream = opendir(folder.path) else { return [] }
+    defer { closedir(stream) }
+    var names: [String] = []
+    while let entry = readdir(stream) {
+        let name = withUnsafePointer(to: &entry.pointee.d_name) {
+            $0.withMemoryRebound(to: CChar.self, capacity: Int(entry.pointee.d_namlen) + 1) {
+                String(cString: $0)
+            }
+        }
+        if name != ".", name != ".." { names.append(name) }
+    }
+    return names
 }
 
 /// The files a commit, checkout or fetch touches, the docs and the coverage map, found from

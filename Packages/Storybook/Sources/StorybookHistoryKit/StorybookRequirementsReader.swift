@@ -1,3 +1,4 @@
+// cspell:ignore closedir namlen pointee
 #if os(macOS)
     import Foundation
 
@@ -25,9 +26,25 @@
 
         /// The docs in `folder` by name, leaving out the template.
         private static func files(in folder: URL) -> [URL] {
-            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-            return names.filter { $0.hasSuffix(".md") && $0 != "template.md" }.sorted()
+            names(in: folder).filter { $0.hasSuffix(".md") && $0 != "template.md" }.sorted()
                 .map { folder.appending(path: $0) }
+        }
+
+        /// The names in `folder`, or none when it is missing. This reads the folder itself, because
+        /// `FileManager` asks a macOS service that a sandbox blocks, which can hang a build.
+        private static func names(in folder: URL) -> [String] {
+            guard let stream = opendir(folder.path) else { return [] }
+            defer { closedir(stream) }
+            var names: [String] = []
+            while let entry = readdir(stream) {
+                let name = withUnsafePointer(to: &entry.pointee.d_name) {
+                    $0.withMemoryRebound(to: CChar.self, capacity: Int(entry.pointee.d_namlen) + 1) {
+                        String(cString: $0)
+                    }
+                }
+                if name != ".", name != ".." { names.append(name) }
+            }
+            return names
         }
 
         private static func exists(_ url: URL) -> Bool {

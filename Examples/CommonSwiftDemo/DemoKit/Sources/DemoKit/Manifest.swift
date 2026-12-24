@@ -8,7 +8,8 @@ enum ManifestPage {
     @MainActor static var pages: [BookPage] {
         [
             BookPage(title: "0009.1 Version tag") { StorybookAcceptanceCard("0009.1") },
-            BookPage(title: "0009.2 No StoreKit") { StorybookAcceptanceCard("0009.2") }
+            BookPage(title: "0009.2 No StoreKit") { StorybookAcceptanceCard("0009.2") },
+            BookPage(title: "0009.3 No macOS file service") { StorybookAcceptanceCard("0009.3") }
         ]
     }
 }
