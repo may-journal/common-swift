@@ -14,20 +14,39 @@ enum StorybookRequirementDoc {
         return titles
     }
 
-    /// One acceptance: its ID and its Then line without "Then".
+    /// Every doc's title and branches in `body`, the first of two acceptances with one ID.
+    static func requirements(in body: String) -> StorybookRequirements {
+        var seen: Set<String> = []
+        let blocks = acceptances(in: body).filter { seen.insert($0.id).inserted }
+        return StorybookRequirements(
+            titles: titles(in: body), branches: blocks.flatMap(\.branches), texts: texts(in: body))
+    }
+
+    /// Each acceptance's lines by its ID, the first of two with one ID. Indents and blank lines
+    /// are left out, so laying a doc out afresh changes none.
+    static func texts(in body: String) -> [String: String] {
+        Dictionary(acceptances(in: body).map { ($0.id, $0.text) }) { first, _ in first }
+    }
+
+    /// One acceptance: its ID, all its lines, its Then line without "Then", and its branches.
     struct Block: Equatable {
         let id: String
+        let text: String
         let then: String
+        let branches: [StorybookRequirements.Branch]
     }
 
     /// Every acceptance in `body`, in the order the doc lists them.
     static func acceptances(in body: String) -> [Block] {
         var blocks: [Block] = []
         var id: String?
+        var heading = ""
         var lines: [Substring] = []
         func finish() {
             guard let id else { return }
-            blocks.append(Block(id: id, then: then(in: lines)))
+            let text = ([heading] + lines.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+                .filter { !$0.isEmpty }.joined(separator: "\n")
+            blocks.append(Block(id: id, text: text, then: then(in: lines), branches: branches(of: id, in: lines)))
         }
         var inGherkin = false
         var place = Place()
@@ -42,6 +61,7 @@ enum StorybookRequirementDoc {
                 } else if let match = trimmed.wholeMatch(of: /SCENARIO:\s*([0-9]{4}\.[0-9]+)(?:\s.*)?/) {
                     finish()
                     id = String(match.output.1)
+                    heading = trimmed
                     lines = []
                 } else {
                     lines.append(line)
@@ -53,6 +73,7 @@ enum StorybookRequirementDoc {
             } else if let found = place.itemID(of: line, trimmed) {
                 finish()
                 id = found
+                heading = trimmed
                 lines = []
             } else if line.first == " " || line.first == "\t" {
                 lines.append(line)
@@ -95,6 +116,37 @@ enum StorybookRequirementDoc {
             else { return nil }
             return "\(number).\(match.output.1)"
         }
+    }
+
+    /// The block's WHENs, numbered from 1 through every GIVEN, each with the THENs under it. An AND
+    /// or BUT joins the WHEN or THEN above it as one sentence; one under a GIVEN is left out.
+    private static func branches(of id: String, in lines: [Substring]) -> [StorybookRequirements.Branch] {
+        var branches: [StorybookRequirements.Branch] = []
+        var step = ""
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let match = trimmed.wholeMatch(
+                of: /(?:- |[0-9]+\. )?(GIVEN|WHEN|THEN|AND|BUT|Given|When|Then|And|But) (.+)/)
+            else { continue }
+            let keyword = match.output.1.uppercased()
+            let words = String(match.output.2)
+            let joins = keyword == "AND" || keyword == "BUT"
+            if !joins { step = keyword }
+            if step == "WHEN", !joins {
+                branches.append(.init(id: "\(id).\(branches.count + 1)", when: words, thens: []))
+                continue
+            }
+            guard var branch = branches.popLast() else { continue }
+            let more = " \(keyword.lowercased()) \(words)"
+            switch step {
+            case "WHEN": branch.when += more
+            case "THEN" where joins: branch.thens.append((branch.thens.popLast() ?? "") + more)
+            case "THEN": branch.thens.append(words)
+            default: break
+            }
+            branches.append(branch)
+        }
+        return branches
     }
 
     /// The words after "Then" on the block's Then line. A Gherkin THEN takes the AND and BUT lines

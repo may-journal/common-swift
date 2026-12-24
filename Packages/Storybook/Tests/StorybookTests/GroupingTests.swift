@@ -28,8 +28,8 @@ extension StorybookTests {
         }
 
         /// A grid card, which reads its page's label, ID and badge as one button.
-        static func card(_ label: String, _ id: String) -> Query {
-            .text("\(label), \(id), \(StorybookWords.badge(nil))")
+        static func card(_ label: String, _ id: String, _ badge: StorybookBadge? = nil) -> Query {
+            .text("\(label), \(id), \(StorybookWords.badge(badge))")
         }
 
         /// Chooses Next, as ⌘] does on the Mac.
@@ -42,8 +42,8 @@ extension StorybookTests {
             try await launch.opensStorybook()
             try await launch.user.sees(.text(Self.changed))
             try await launch.user.taps(.identifier("storybook.group.0020"))
-            try await launch.user.sees(Self.card("empty", "0020.1"))
-            try await launch.user.sees(Self.card("full", "0020.2"))
+            try await launch.user.sees(Self.card("empty", "0020.1", .undated))
+            try await launch.user.sees(Self.card("full", "0020.2", .undated))
             try launch.quits()
         }
 
@@ -59,8 +59,8 @@ extension StorybookTests {
         @Test func test0020_3() async throws {
             let launch = try Launch(
                 .debug, arguments: ["--storybook", Self.changed], history: Self.titled, pages: { Self.pages })
-            try await launch.user.sees(Self.card("empty", "0020.1"))
-            try await launch.user.sees(Self.card("full", "0020.2"))
+            try await launch.user.sees(Self.card("empty", "0020.1", .undated))
+            try await launch.user.sees(Self.card("full", "0020.2", .undated))
             try launch.quits()
         }
 

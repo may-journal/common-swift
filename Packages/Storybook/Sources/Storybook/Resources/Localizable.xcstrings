@@ -85,6 +85,30 @@
         }
       }
     },
+    "badge.undated" : {
+      "comment" : "Caption: no commit holds a test or code of the page's acceptance, so it has no age",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No committed test or code"
+          }
+        }
+      }
+    },
+    "badge.uncommitted" : {
+      "comment" : "Caption: the page's acceptance is new or reworded on disk, so no commit dates it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not committed yet"
+          }
+        }
+      }
+    },
     "count.pages" : {
       "comment" : "Count: preview pages under a component's name in the Storybook grid",
       "extractionState" : "manual",
@@ -465,6 +489,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No git history in this build, so no age to place"
+          }
+        }
+      }
+    },
+    "sentence.branch.empty" : {
+      "comment" : "Error on a Storybook page: it left out one branch of its requirement",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page shows nothing for this branch."
+          }
+        }
+      }
+    },
+    "sentence.branch.noDocs" : {
+      "comment" : "Error on a Storybook page: the app was built without the plugin that bundles the docs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This build has no requirement docs. Add the StorybookHistory plugin to the app."
+          }
+        }
+      }
+    },
+    "sentence.branch.unknown" : {
+      "comment" : "Error on a Storybook page: the ID of a requirement branch the docs do not hold",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not in the requirement docs."
           }
         }
       }

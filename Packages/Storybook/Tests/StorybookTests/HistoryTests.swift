@@ -261,7 +261,7 @@
     }
 
     /// A git repo in a temporary folder, committed to as a maintainer does.
-    private struct Repo {
+    struct Repo {
         let folder: URL
 
         init() throws {

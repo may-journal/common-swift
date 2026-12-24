@@ -13,7 +13,10 @@ enum StorybookBadgePage {
             BookPage(title: "0015.3 Weeks old") { SampleRow(badge: changed(days: 16)) },
             BookPage(title: "0015.4 Acceptance above") { StorybookAcceptanceCard("0015.4") },
             BookPage(title: "0015.5 No history") { SampleRow(badge: nil) },
-            BookPage(title: "0015.8 Commits ago") { SampleRow(badge: changed(days: 40)) }
+            BookPage(title: "0015.8 Commits ago") { SampleRow(badge: changed(days: 40)) },
+            BookPage(title: "0023.1 Not committed") { SampleRow(badge: .uncommitted) },
+            BookPage(title: "0023.3 No commit") { SampleRow(badge: .undated) },
+            BookPage(title: "0023.4 Shallow clone") { StorybookAcceptanceCard("0023.4") }
         ]
     }
 

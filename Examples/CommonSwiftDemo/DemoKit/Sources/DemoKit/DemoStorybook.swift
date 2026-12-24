@@ -19,7 +19,8 @@ public enum DemoStorybook {
     public static var pages: [BookPage] {
         [packagesPage] + StorybookBadgePage.pages + DemoRootPage.pages
             + ShellPage.pages + ShellRowPage.pages + LinksPage.pages + FamilyDayPage.pages
-            + StorybookSettingsPage.pages + StorybookHistoryPage.pages + StorybookCoveragePage.pages
+            + StorybookSettingsPage.pages + StorybookHistoryPage.pages + StorybookBranchPage.pages
+            + StorybookCoveragePage.pages
             + ReleasePage.pages + ChecksPage.pages + ManifestPage.pages
     }
 

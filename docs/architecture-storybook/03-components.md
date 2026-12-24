@@ -15,6 +15,7 @@ C4Component
         Component(catalog, "6 Catalog", "SwiftUI", "Navigator, grid, page and header toggles")
         Component(settings, "7 Launch settings", "Swift", "Device, text size and data length tables")
         Component(history, "9 History", "Swift and a build plugin", "When each acceptance's covered code changed")
+        Component(requirements, "10 Requirements", "SwiftUI and a build plugin", "Each branch's words from the docs")
     }
 
     System_Ext(kit, "8 swift-storybook")
@@ -26,6 +27,7 @@ C4Component
     Rel(catalog, settings, "E")
     Rel(catalog, kit, "F")
     Rel(catalog, history, "G")
+    Rel(catalog, requirements, "H")
 
     UpdateElementStyle(tester, $bgColor="#334155", $borderColor="#1e293b", $fontColor="#ffffff")
     UpdateElementStyle(section, $bgColor="#b45309", $borderColor="#92400e", $fontColor="#ffffff")
@@ -34,6 +36,7 @@ C4Component
     UpdateElementStyle(catalog, $bgColor="#b45309", $borderColor="#92400e", $fontColor="#ffffff")
     UpdateElementStyle(settings, $bgColor="#b45309", $borderColor="#92400e", $fontColor="#ffffff")
     UpdateElementStyle(history, $bgColor="#b45309", $borderColor="#92400e", $fontColor="#ffffff")
+    UpdateElementStyle(requirements, $bgColor="#b45309", $borderColor="#92400e", $fontColor="#ffffff")
     UpdateElementStyle(kit, $bgColor="#64748b", $borderColor="#475569", $fontColor="#ffffff")
 ```
 
@@ -65,6 +68,7 @@ Numbers on nodes and letters on arrows match the callout table.
 | 7   | The settings each `--storybook-*` argument and header button sets. | A capture can be repeated. |
 | 8   | eure's preview finder. | Pages come from `#Preview` blocks. |
 | 9   | `StorybookHistory`, which the StorybookHistory plugin reads from git and bundles. | The app needs no network to know what changed. |
+| 10  | `StorybookRequirements` from the docs on disk, and `StorybookBranches`, which draws them. | A page never repeats the doc's words. |
 | A   | Taps Version seven times, then Storybook. | The switch is hidden from App Review. |
 | B   | Counts the taps and reads whether the catalog may open. | The gate decides the build. |
 | C   | Waits on the gate's answer, then opens the cover. | No way in reads a stale answer. |
@@ -72,3 +76,4 @@ Numbers on nodes and letters on arrows match the callout table.
 | E   | Reads the launch arguments once per launch. | A header tap is not undone on redraw. |
 | F   | Lists every preview and the app's own pages. | The app keeps no list of previews. |
 | G   | Badges each page from the acceptance its name starts with. | Testers check the latest work first. |
+| H   | Titles each group from its doc, and pages draw their branches. | An uncommitted doc shows too. |

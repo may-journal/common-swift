@@ -1,8 +1,8 @@
 import StorybookKit
 import SwiftUI
 
-/// How fresh a page's code is at the build's commit, never by the clock, for its chip, meter
-/// and header. It is 4 when new, then 3 within three days, 2 within two weeks, 1 within five.
+/// How fresh a page's code is at the build's commit, never by the clock, or nil with no commit
+/// to age from. It is 4 when new, then 3 within three days, 2 within two weeks, 1 within five.
 struct StorybookFreshness: Equatable {
     /// The header's age scale spans five weeks before the build.
     static let scaleDays = 35.0
@@ -11,13 +11,15 @@ struct StorybookFreshness: Equatable {
     /// Days from the code's last change to the build's commit; none when it is new.
     let days: Double
 
-    init(_ badge: StorybookBadge) {
-        guard case .changed(_, let age) = badge else {
+    init?(_ badge: StorybookBadge?) {
+        switch badge {
+        case nil, .uncommitted, .undated: return nil
+        case .new:
             level = 4
             days = 0
             return
+        case .changed(_, let age): days = Double(age.components.seconds) / (24 * 60 * 60)
         }
-        days = Double(age.components.seconds) / (24 * 60 * 60)
         level =
             switch days {
             case ...3: 3
@@ -29,7 +31,7 @@ struct StorybookFreshness: Equatable {
 }
 
 /// The ID chip, which is the badge: one accent hue, filled for New and fading with age. A page
-/// without history gets a dashed chip with no tint.
+/// without a commit gets a dashed chip with no tint.
 struct StorybookIDChip: View {
     let id: String
     let badge: StorybookBadge?
@@ -38,7 +40,7 @@ struct StorybookIDChip: View {
     @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
-        let level = badge.map { StorybookFreshness($0).level }
+        let level = StorybookFreshness(badge)?.level
         let tint = prominence == .increased ? Color.white : Color.accentColor
         Text(verbatim: id)
             .font((large ? Font.subheadline : .storybookDetail).monospacedDigit())
@@ -102,28 +104,29 @@ struct StorybookAgeMeter: View {
     var showsMeter = true
 
     var body: some View {
-        let level = StorybookFreshness(badge).level
-        let spoken = StorybookWords.spokenAge(badge)
-        HStack(spacing: 6) {
-            Text(verbatim: StorybookWords.age(badge))
-                .font(Font.storybookDetail.monospacedDigit())
-                .fontWeight(level == 4 ? .semibold : .regular)
-                .foregroundStyle(level >= 2 ? .primary : .secondary)
-                .fixedSize()
-                .accessibilityLabel(Text(verbatim: spoken ?? ""))
-                .accessibilityHidden(spoken == nil)
-            if showsMeter { StorybookMeter(level: level) }
+        if let level = StorybookFreshness(badge)?.level {
+            let spoken = StorybookWords.spokenAge(badge)
+            HStack(spacing: 6) {
+                Text(verbatim: StorybookWords.age(badge))
+                    .font(Font.storybookDetail.monospacedDigit())
+                    .fontWeight(level == 4 ? .semibold : .regular)
+                    .foregroundStyle(level >= 2 ? .primary : .secondary)
+                    .fixedSize()
+                    .accessibilityLabel(Text(verbatim: spoken ?? ""))
+                    .accessibilityHidden(spoken == nil)
+                if showsMeter { StorybookMeter(level: level) }
+            }
         }
     }
 }
 
-/// The words under a page's label: New in this build, Changed Oct 30, or No git history.
+/// The words under a page's label: New in this build, Changed Oct 30, or why it has no age.
 /// Fresh pages say it in the primary color, older ones in the secondary.
 struct StorybookBadgeCaption: View {
     let badge: StorybookBadge?
 
     var body: some View {
-        let level = badge.map { StorybookFreshness($0).level } ?? 0
+        let level = StorybookFreshness(badge)?.level ?? 0
         Text(StorybookWords.badge(badge))
             .font(.storybookDetail)
             .fontWeight(badge == .new ? .semibold : .regular)
@@ -202,7 +205,7 @@ struct StorybookAcceptanceStrip: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 VStack(spacing: 4) {
-                    StorybookAgeScale(days: badge.map { StorybookFreshness($0).days })
+                    StorybookAgeScale(days: StorybookFreshness(badge)?.days)
                     HStack {
                         Text(StorybookWords.scaleStart)
                         Spacer()
@@ -225,9 +228,11 @@ struct StorybookAcceptanceStrip: View {
     }
 
     /// "Changed Oct 30, 2026 · 3 commits ago", led by New in this build when it is. Without
-    /// history it says why there is no age.
+    /// a commit or any history it says why there is no age.
     @ViewBuilder private func dates(_ badge: StorybookBadge?, id: String) -> some View {
-        if let acceptance = catalog.history?.acceptances[id] {
+        if badge == .uncommitted || badge == .undated {
+            Text(StorybookWords.badge(badge))
+        } else if let acceptance = catalog.history?.acceptances[id] {
             HStack(spacing: 4) {
                 if badge == .new {
                     Text(StorybookWords.new).fontWeight(.semibold).foregroundStyle(.primary)

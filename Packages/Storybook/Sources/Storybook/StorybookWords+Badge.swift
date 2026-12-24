@@ -43,6 +43,20 @@ extension StorybookWords {
             comment: "Caption: the build bundled no git history, so the page has no age")
     }
 
+    /// "Not committed yet": a page whose acceptance is new or reworded since the build's commit.
+    public static var uncommitted: String {
+        String(
+            localized: "badge.uncommitted", defaultValue: "Not committed yet", bundle: .module,
+            comment: "Caption: the page's acceptance is new or reworded on disk, so no commit dates it")
+    }
+
+    /// "No committed test or code": a page whose acceptance has no test or code in any commit.
+    public static var undated: String {
+        String(
+            localized: "badge.undated", defaultValue: "No committed test or code", bundle: .module,
+            comment: "Caption: no commit holds a test or code of the page's acceptance, so it has no age")
+    }
+
     /// "Now": the age beside the meter of a page that is new in this build.
     static var now: String {
         String(
@@ -72,11 +86,14 @@ extension StorybookWords {
             comment: "Above a page in a build without git history, under its empty age scale")
     }
 
-    /// The words under a page's label: new in this build, the day its code changed, or no history.
+    /// The words under a page's label: new in this build, the day its code changed, or why it
+    /// has no age.
     public static func badge(_ badge: StorybookBadge?) -> String {
         switch badge {
         case .new: new
         case .changed(let date, _): changed(date.formatted(.dateTime.month(.abbreviated).day()))
+        case .uncommitted: uncommitted
+        case .undated: undated
         case nil: noHistory
         }
     }

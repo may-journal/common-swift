@@ -55,12 +55,17 @@ struct DiaryApp: View {
     /// in its own file. StorybookKit's demo `#Preview` is replayed, since a test bundle's catalog
     /// finds no previews.
     static var pages: [BookPage] {
+        pages {
+            PreviewSample { length in
+                Text(length.pick(empty: emptySample, short: shortSample, long: longSample))
+            }
+        }
+    }
+
+    /// The same pages, whose diary card shows `card`.
+    static func pages(@ViewBuilder card: @escaping () -> some View) -> [BookPage] {
         [
-            BookPage("StorybookTests/\(cardComponent).swift", 1, title: "0008.2 sample") {
-                PreviewSample { length in
-                    Text(length.pick(empty: emptySample, short: shortSample, long: longSample))
-                }
-            },
+            BookPage("StorybookTests/\(cardComponent).swift", 1, title: "0008.2 sample") { card() },
             BookPage("StorybookKit/\(demoComponent).swift", 593, title: "0007.5 demo") {
                 Color.purple
             }
@@ -93,11 +98,13 @@ struct Launch {
     /// Opens the app; a relaunch keeps the switch the launch before turned on.
     init(
         _ build: Build, arguments: [String] = [], relaunch: Bool = false, ownsVersion: Bool = false,
-        history: StorybookHistory? = nil, pages: @escaping @MainActor () -> [BookPage] = { DiaryApp.pages }
+        history: StorybookHistory? = nil, requirements: StorybookRequirements? = nil,
+        pages: @escaping @MainActor () -> [BookPage] = { DiaryApp.pages }
     ) throws {
         if !relaunch { Self.forgetsSettings() }
         let configuration = StorybookConfiguration(
-            version: "1.0 (7)", pages: pages, arguments: arguments, history: history)
+            version: "1.0 (7)", pages: pages, arguments: arguments, history: history,
+            requirements: requirements)
         storybook = StorybookAvailability(
             gate: build.gate, configuration: configuration,
             defaults: UserDefaults(suiteName: Self.suite) ?? .standard)
