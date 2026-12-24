@@ -17,6 +17,8 @@
     "otool",
     "simctl",
     "subheadline",
+    "subviews",
+    "superview",
     "swiftpm",
     "xcrun",
     "xmark",

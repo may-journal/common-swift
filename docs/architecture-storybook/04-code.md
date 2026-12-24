@@ -104,7 +104,7 @@ Numbers on classes and letters on relationships match the callout table.
 | D   | Opens the cover when the availability says so. | No second cover. |
 | E   | Applies each `--storybook-*` argument once. | Header taps hold after redraws. |
 | F   | Carries the bundled history, or none from a shallow clone. | No page shows a wrong New. |
-| G   | Titles the catalog's groups and the headings over nested pages. | A renamed doc shows before its commit. |
+| G   | Titles the catalog's groups and nested headings, and writes the sentence above each page's board. | A renamed doc shows before its commit. |
 | H   | Looks up each ID, and says so when one is missing. | A page and its doc cannot drift unseen. |
 
 ## Tests

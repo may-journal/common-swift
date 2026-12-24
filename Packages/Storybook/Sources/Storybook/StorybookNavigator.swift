@@ -145,8 +145,8 @@ struct StorybookNavigator: View {
         ContentUnavailableView(title, systemImage: symbol, description: Text(detail))
     }
 
-    /// The groups whose titles contain the search text, and the pages whose names, files or
-    /// acceptance headings do.
+    /// The groups whose titles contain the search text, and the pages whose names, files,
+    /// acceptance headings or sentences do.
     private var visibleGroups: [StorybookCatalog.Group] {
         guard query.isEmpty == false else { return catalog.groups }
         return catalog.groups.compactMap { group in
@@ -155,6 +155,7 @@ struct StorybookNavigator: View {
                 $0.title.localizedStandardContains(query)
                     || StorybookCatalog.component(of: $0).localizedStandardContains(query)
                     || catalog.heading(of: $0)?.localizedStandardContains(query) == true
+                    || catalog.sentence(of: $0)?.localizedStandardContains(query) == true
             }
             return pages.isEmpty ? nil : .init(id: group.id, title: group.title, pages: pages)
         }

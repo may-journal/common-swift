@@ -88,14 +88,13 @@ struct StorybookCatalog {
         return history?.badge(for: id, docs: requirements)
     }
 
-    /// The THEN lines a page proves: those of the WHEN its name gives, or else its acceptance's
-    /// first. A build that bundled neither the docs nor history has none.
-    func thens(of page: BookPage) -> [String] {
-        guard let id = Self.pageID(of: page) else { return [] }
-        if id.isNested { return requirements?.branch(id.description)?.thens ?? [] }
+    /// The first THEN line of a whole acceptance's page, or nil when neither the docs nor history
+    /// hold one. A page for one WHEN has none, since its sentence says them all.
+    func then(of page: BookPage) -> String? {
+        guard let id = Self.pageID(of: page), !id.isNested else { return nil }
         // The docs on disk outrank the commit's words.
         let first = requirements?.branches(of: id.acceptance).lazy.compactMap(\.thens.first).first
-        return (first ?? history?.acceptances[id.acceptance]?.then).map { [$0] } ?? []
+        return first ?? history?.acceptances[id.acceptance]?.then
     }
 
     /// The heading over a nested page: its acceptance's ID and name, or the ID alone in a build

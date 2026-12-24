@@ -1,7 +1,7 @@
 import StorybookKit
 import SwiftUI
 
-/// One preview in the detail column, under a header naming its page and group, with
+/// One preview in the detail column, under a header and its requirement doc's sentence, with
 /// previous and next along the bottom. The preview fills the header's device frame, or the
 /// whole pane on Auto.
 struct StorybookPageView: View {
@@ -12,15 +12,22 @@ struct StorybookPageView: View {
     @Binding var appearance: ColorScheme?
 
     var body: some View {
-        StorybookBoard(kind: .page, anchor: anchor) { _ in
-            StorybookPreviewContent(make: page.destination)
-                .storybookPreviewSettings()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.storybookPage)
-                .accessibilityIdentifier(page.descriptor.accessibilityIdentifier)
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            StorybookAcceptanceStrip(page: page, catalog: catalog)
+        GeometryReader { pane in
+            StorybookBoard(kind: .page, anchor: anchor) { _ in
+                StorybookPreviewContent(make: page.destination)
+                    .storybookPreviewSettings()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.storybookPage)
+                    .accessibilityIdentifier(page.descriptor.accessibilityIdentifier)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    if let sentence = catalog.sentence(of: page) {
+                        StorybookSentenceBar(sentence: sentence, maxHeight: pane.size.height / 2)
+                    }
+                    StorybookAcceptanceStrip(page: page, catalog: catalog)
+                }
+            }
         }
         .navigationTitle(Text(page.title))
         .storybookInlineTitle()

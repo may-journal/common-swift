@@ -15,7 +15,7 @@ C4Component
         Component(catalog, "6 Catalog", "SwiftUI", "Navigator, grid, page and header toggles")
         Component(settings, "7 Launch settings", "Swift", "Device, text size and data length tables")
         Component(history, "9 History", "Swift and a build plugin", "When each acceptance's covered code changed")
-        Component(requirements, "10 Requirements", "SwiftUI and a build plugin", "Each branch's words from the docs")
+        Component(requirements, "10 Requirements", "SwiftUI and a build plugin", "Each branch's and page's words from the docs")
     }
 
     System_Ext(kit, "8 swift-storybook")
@@ -76,4 +76,4 @@ Numbers on nodes and letters on arrows match the callout table.
 | E   | Reads the launch arguments once per launch. | A header tap is not undone on redraw. |
 | F   | Lists every preview and the app's own pages. | The app keeps no list of previews. |
 | G   | Badges each page from the acceptance its name starts with, also a page for one WHEN. | Testers check the latest work first. |
-| H   | Titles each group and each heading over nested pages. | An uncommitted doc shows too. |
+| H   | Titles each group and nested heading, and writes the sentence above each board. | An uncommitted doc shows too. |
