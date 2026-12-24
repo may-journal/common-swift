@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.0](https://github.com/may-journal/common-swift/compare/v1.12.2...v1.13.0) (2026-12-24)
+
+
+### Features
+
+* **storybook:** draw requirement branches and titles from the docs on disk ([#127](https://github.com/may-journal/common-swift/issues/127)) ([dc6eb22](https://github.com/may-journal/common-swift/commit/dc6eb22b1cf2673b585b07f829c6a2e61dbb0a0c))
+* **storybook:** list each WHEN's page under its acceptance ([#128](https://github.com/may-journal/common-swift/issues/128)) ([9f2637d](https://github.com/may-journal/common-swift/commit/9f2637d1440a40f3c0403b6ebd21404ee67a90e1))
+
 ## [1.12.2](https://github.com/may-journal/common-swift/compare/v1.12.1...v1.12.2) (2026-12-21)
 
 
