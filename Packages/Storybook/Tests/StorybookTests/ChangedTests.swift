@@ -1,5 +1,6 @@
 import Foundation
 import Storybook
+import SwiftUI
 import Testing
 import UITestingLibrary
 
@@ -71,6 +72,32 @@ extension StorybookTests {
             let launch = try Launch(.debug, arguments: Self.cardPage, history: history)
             try await launch.user.sees(.text("3 commits ago"))
             try launch.quits()
+        }
+
+        /// Requirement 0025: a new page's ID is readable on any accent color.
+        @Test func test0025_1() throws {
+            #expect(try Self.darkPixels(onAccent: Color(white: 0.96)) > 0)
+            #expect(try Self.darkPixels(onAccent: .blue) == 0)
+        }
+
+        /// How many solid, nearly black pixels a new page's row draws in dark mode. Its label and
+        /// caption are white there, so only the ID can be dark.
+        private static func darkPixels(onAccent accent: Color) throws -> Int {
+            let row = StorybookBadgeView(.new, id: "0008.2", label: "sample")
+                .frame(width: 300)
+                .accentColor(accent)
+                .environment(\.colorScheme, .dark)
+            let image = try #require(ImageRenderer(content: row).cgImage)
+            let context = try #require(CGContext(
+                data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let bytes = try #require(context.data).bindMemory(to: UInt8.self, capacity: image.width * image.height * 4)
+            return (0..<image.width * image.height).count { pixel in
+                let start = pixel * 4
+                return bytes[start + 3] > 200 && (0..<3).allSatisfy { bytes[start + $0] < 60 }
+            }
         }
     }
 }

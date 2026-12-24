@@ -38,6 +38,7 @@ struct StorybookIDChip: View {
     var large = false
 
     @Environment(\.backgroundProminence) private var prominence
+    @Environment(\.self) private var environment
 
     var body: some View {
         let level = StorybookFreshness(badge)?.level
@@ -63,10 +64,24 @@ struct StorybookIDChip: View {
 
     private func text(_ level: Int?) -> Color {
         switch level {
-        case 4: prominence == .increased ? .accentColor : .white
+        case 4: newText
         case nil: .secondary
         default: .primary
         }
+    }
+
+    /// White on an accent chip, or the accent on a selected row's white one. An accent too pale
+    /// to tell from white gives black on both.
+    private var newText: Color {
+        guard Color.accentColor.resolve(in: environment).contrastWithWhite >= 3 else { return .black }
+        return prominence == .increased ? .accentColor : .white
+    }
+}
+
+private extension Color.Resolved {
+    /// The WCAG contrast ratio with white, from 1 for white itself to 21 for black.
+    var contrastWithWhite: Float {
+        1.05 / (0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue + 0.05)
     }
 }
 
