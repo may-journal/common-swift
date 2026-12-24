@@ -23,7 +23,10 @@
             else { return nil }
             let commits = mainline.split(separator: "\n").compactMap(Commit.init)
             guard let head = commits.first else { return nil }
-            let docs = requirementDocs(in: repo)
+            // The same docs the build reads on disk, so an app with docs of its own compares like with like.
+            let nearest = StorybookRequirementsReader.docs(above: directory)
+                .flatMap { git(["rev-parse", "--show-prefix"], in: $0) }
+            let docs = requirementDocs(in: repo, folder: nearest ?? "\(Self.docs)/")
             let thens = thenLines(in: docs)
             var acceptances: [String: StorybookHistory.Acceptance] = [:]
             for (id, change) in changes(of: files(in: repo), in: repo, mainline: commits) {
@@ -94,9 +97,9 @@
             return found
         }
 
-        /// Every requirement doc at HEAD, one after another, leaving out the template.
-        static func requirementDocs(in repo: URL) -> String {
-            let files = (git(["ls-tree", "--name-only", "HEAD", "\(docs)/"], in: repo) ?? "")
+        /// Every requirement doc of `folder` at HEAD, one after another, leaving out the template.
+        static func requirementDocs(in repo: URL, folder: String) -> String {
+            let files = (git(["ls-tree", "--name-only", "HEAD", folder], in: repo) ?? "")
                 .split(separator: "\n")
                 .filter { $0.hasSuffix(".md") && !$0.hasSuffix("/template.md") }
             guard !files.isEmpty else { return "" }

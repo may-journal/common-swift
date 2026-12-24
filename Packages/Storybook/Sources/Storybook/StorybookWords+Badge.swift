@@ -50,10 +50,10 @@ extension StorybookWords {
             comment: "Caption: the page's acceptance is new or reworded on disk, so no commit dates it")
     }
 
-    /// "No commit to date it by": a page whose acceptance has no test or code in any commit.
+    /// "No committed test or code": a page whose acceptance has no test or code in any commit.
     public static var undated: String {
         String(
-            localized: "badge.undated", defaultValue: "No commit to date it by", bundle: .module,
+            localized: "badge.undated", defaultValue: "No committed test or code", bundle: .module,
             comment: "Caption: no commit holds a test or code of the page's acceptance, so it has no age")
     }
 

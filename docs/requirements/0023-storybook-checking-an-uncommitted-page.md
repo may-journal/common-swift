@@ -27,8 +27,9 @@ uncommitted pages in the catalog
          1. THEN its lines look the same as in the catalog
 3. A page with no commit to date it
    1. GIVEN App maintainer committed an acceptance without its test
+   2. GIVEN its doc is at the repo's root or in the app's own folder
       1. WHEN I find its page among the others
-         1. THEN it says No commit to date it by
+         1. THEN it says No committed test or code
 4. A build with no history
    1. GIVEN App maintainer builds from a shallow clone
       1. WHEN I look at a committed page's card

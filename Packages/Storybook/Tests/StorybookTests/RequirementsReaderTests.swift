@@ -207,6 +207,12 @@
             let repo = try Repo()
             try repo.commits(Self.docs, at: "2026-10-01T09:00:00Z")
             try await Self.sees(.undated, in: repo.folder)
+
+            let shared = try Repo()
+            for (path, text) in Self.docs {
+                try shared.commits(["App/\(path)": text], at: "2026-10-01T09:00:00Z")
+            }
+            try await Self.sees(.undated, in: shared.folder.appending(path: "App"))
         }
 
         @Test func test0023_4() async throws {

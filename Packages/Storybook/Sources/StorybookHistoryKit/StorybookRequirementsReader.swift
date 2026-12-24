@@ -13,7 +13,7 @@
         }
 
         /// The docs folder in `directory` or the first folder above it, up to the repo's root.
-        private static func docs(above directory: URL) -> URL? {
+        static func docs(above directory: URL) -> URL? {
             var folder = directory.standardizedFileURL
             while true {
                 let docs = folder.appending(path: StorybookHistoryReader.docs)
