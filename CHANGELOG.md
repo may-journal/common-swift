@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.1](https://github.com/may-journal/common-swift/compare/v1.14.0...v1.14.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **storybook:** keep a new page's ID readable on a pale accent ([#139](https://github.com/may-journal/common-swift/issues/139)) ([a4608e3](https://github.com/may-journal/common-swift/commit/a4608e309458be972695c7fc1de4f00ecc42722e))
+
 ## [1.14.0](https://github.com/may-journal/common-swift/compare/v1.13.0...v1.14.0) (2026-12-24)
 
 
