@@ -20,7 +20,7 @@ public enum DemoStorybook {
         [packagesPage] + StorybookBadgePage.pages + DemoRootPage.pages
             + ShellPage.pages + ShellRowPage.pages + LinksPage.pages + FamilyDayPage.pages
             + StorybookSettingsPage.pages + StorybookHistoryPage.pages + StorybookBranchPage.pages
-            + StorybookCoveragePage.pages
+            + StorybookSentencePage.pages + StorybookCoveragePage.pages
             + ReleasePage.pages + ChecksPage.pages + ManifestPage.pages
     }
 

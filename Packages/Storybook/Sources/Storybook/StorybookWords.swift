@@ -33,7 +33,7 @@ public enum StorybookWords {
     }
 
     /// "Search": the sidebar's search prompt.
-    static var search: String {
+    public static var search: String {
         String(
             localized: "verb.search", defaultValue: "Search", bundle: .module,
             comment: "Verb: the prompt in the Storybook sidebar's search field")

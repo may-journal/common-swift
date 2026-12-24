@@ -79,7 +79,7 @@ extension StorybookWords {
     }
 
     /// "No git history in this build, so no age to place": above a page without history.
-    static var noAge: String {
+    public static var noAge: String {
         String(
             localized: "sentence.badge.none",
             defaultValue: "No git history in this build, so no age to place", bundle: .module,

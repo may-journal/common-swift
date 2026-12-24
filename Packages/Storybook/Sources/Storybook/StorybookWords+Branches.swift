@@ -18,6 +18,16 @@ extension StorybookWords {
             comment: "Error on a Storybook page: it left out one branch of its requirement")
     }
 
+    /// "When it warns me, it is in Orange and it stays.": a page's WHEN and THEN lines.
+    static func sentence(when: String, thens: [String]) -> String {
+        // The package's own language, so a device in another never mixes two in one sentence.
+        let language = Locale(identifier: Bundle.module.preferredLocalizations.first ?? "en")
+        let shown = thens.formatted(.list(type: .and).locale(language))
+        return String(
+            localized: "sentence.page.shows", defaultValue: "When \(when), \(shown).", bundle: .module,
+            comment: "Sentence above a Storybook page: what happens, then what it shows, from the requirement doc")
+    }
+
     /// The build bundled no docs, so no branch has words.
     public static var noRequirements: String {
         String(

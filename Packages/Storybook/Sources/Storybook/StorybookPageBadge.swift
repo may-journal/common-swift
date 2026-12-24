@@ -179,8 +179,8 @@ struct StorybookPageRow: View {
     }
 }
 
-/// Above an acceptance's page while the header's Freshness is on: its chip, label, THEN lines,
-/// dates and a five-week age scale. Without history the chip is dashed and the scale empty.
+/// Above an acceptance's page while the header's Freshness is on: its chip, label, first THEN
+/// line, dates and a five-week age scale. Without history the chip is dashed and the scale empty.
 struct StorybookAcceptanceStrip: View {
     let page: BookPage
     let catalog: StorybookCatalog
@@ -191,7 +191,6 @@ struct StorybookAcceptanceStrip: View {
     var body: some View {
         if freshness == .shown, let id = StorybookCatalog.pageID(of: page) {
             let badge = catalog.badge(of: page)
-            let thens = catalog.thens(of: page)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     StorybookIDChip(id: id.description, badge: badge, large: true)
@@ -199,8 +198,8 @@ struct StorybookAcceptanceStrip: View {
                         .font(.title3.weight(.semibold))
                         .lineLimit(1)
                 }
-                ForEach(thens.indices, id: \.self) {
-                    Text(AttributedString(docWords: thens[$0])).font(.subheadline)
+                if let then = catalog.then(of: page) {
+                    Text(AttributedString(docWords: then)).font(.subheadline)
                 }
                 dates(badge)
                     .font(.caption)
