@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/may-journal/common-swift/compare/v1.13.0...v1.14.0) (2026-12-24)
+
+
+### Features
+
+* **storybook:** show each page's sentence from its requirement doc ([#134](https://github.com/may-journal/common-swift/issues/134)) ([e990519](https://github.com/may-journal/common-swift/commit/e9905192276dcd7017fc9b29f194abf90a927b49))
+
 ## [1.13.0](https://github.com/may-journal/common-swift/compare/v1.12.2...v1.13.0) (2026-12-24)
 
 
