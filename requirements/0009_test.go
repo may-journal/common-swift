@@ -39,16 +39,22 @@ const diarySource = `import Storybook
 // returns the app's folder, what the build printed and its exit code.
 func storybookApp(t *testing.T) (string, string, int) {
 	t.Helper()
-	release := filepath.Join(t.TempDir(), "common-swift")
-	git(t, filepath.Dir(release), "clone", "-q", checkoutWithTests(t), release)
-	git(t, release, "tag", "1.0.0")
 	app := t.TempDir()
 	write(t, app, map[string]string{
-		"Package.swift":                fmt.Sprintf(appManifest, "file://"+release),
+		"Package.swift":                fmt.Sprintf(appManifest, taggedRelease(t)),
 		"Sources/DiaryKit/Diary.swift": diarySource,
 	})
 	out, code := run(t, app, nil, "swift", "build", "--product", "DiaryKit")
 	return app, out, code
+}
+
+// taggedRelease clones this repo, tags the clone 1.0.0 and returns its file:// URL.
+func taggedRelease(t *testing.T) string {
+	t.Helper()
+	release := filepath.Join(t.TempDir(), "common-swift")
+	git(t, filepath.Dir(release), "clone", "-q", checkoutWithTests(t), release)
+	git(t, release, "tag", "1.0.0")
+	return "file://" + release
 }
 
 func Test0009_1(t *testing.T) {
@@ -113,4 +119,70 @@ func linked(t *testing.T, app string) string {
 		t.Fatalf("otool listed no linked frameworks, exit code %d:\n%s", code, links)
 	}
 	return links
+}
+
+// docsManifest is a maintainer's app package that applies the StorybookHistory plugin.
+const docsManifest = `// swift-tools-version: 6.3
+import PackageDescription
+
+let package = Package(
+    name: "DiaryApp",
+    platforms: [.iOS("27.0"), .macOS("27.0")],
+    dependencies: [.package(url: %q, from: "1.0.0")],
+    targets: [.target(name: "DiaryKit", plugins: [.plugin(name: "StorybookHistory", package: "common-swift")])]
+)
+`
+
+// diaryDoc is the app's own requirement doc.
+const diaryDoc = `# 0001 Keeping a diary
+
+## Requirements
+
+1. An entry saves
+   1. GIVEN Writer has a new entry
+      1. WHEN I save it
+         1. THEN the diary lists it
+`
+
+// cspell:ignore coreservicesd
+
+// noFileService is a sandbox that kills the plugin or its tool as soon as either asks for the macOS
+// file service. A Mac may answer, refuse or hang that request, so the test never depends on which.
+const noFileService = `(version 1)
+(allow default)
+(deny mach-lookup
+  (require-all
+    (global-name "com.apple.CoreServices.coreservicesd")
+    (process-path-regex #"/(StorybookHistory|storybook-history)[^/]*$"))
+  (with send-signal SIGKILL))
+`
+
+func Test0009_3(t *testing.T) {
+	t.Parallel()
+	app := t.TempDir()
+	write(t, app, map[string]string{
+		"Package.swift":                   fmt.Sprintf(docsManifest, taggedRelease(t)),
+		"Sources/DiaryKit/Diary.swift":    "public let pages = 1\n",
+		"docs/requirements/0001-diary.md": diaryDoc,
+		"no-file-service.sb":              noFileService,
+	})
+	git(t, app, "init", "-q", "-b", "main")
+	git(t, app, "add", "-A")
+	git(t, app, "commit", "-q", "-m", "feat(diary): keep a diary")
+	out, code := run(t, app, nil, "sandbox-exec", "-f", "no-file-service.sb", "swift", "build", "--disable-sandbox")
+	sees(t, out, code, 0, "Build complete")
+	sees(t, bundledWords(t, app), 0, 0, "Keeping a diary", "I save it", "the diary lists it")
+}
+
+// bundledWords is the docs' words the build put in the app's resources.
+func bundledWords(t *testing.T, app string) string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(app, ".build", "out", "Products", "Debug", "*.bundle", "Contents", "Resources", "storybook-requirements.json"))
+	mustDo(t, err)
+	if len(files) != 1 {
+		t.Fatalf("the build bundled %d requirement files, want 1", len(files))
+	}
+	words, err := os.ReadFile(files[0])
+	mustDo(t, err)
+	return string(words)
 }
