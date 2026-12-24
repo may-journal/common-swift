@@ -4,4 +4,5 @@
 
 - Fix: a new page's ID is black on an accent too pale for white text.
 - Fix: a selected row's ID is black too, where the pale accent sat on a white chip.
+- Chore: Fitness can run every package's Swift tests on a Mac, which `requirements.testCommand` now names.
 - Test: requirement 0025 covers the ID on a pale accent and on a deeper one.
