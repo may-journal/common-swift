@@ -126,7 +126,7 @@
 
 ### Features
 
-* **adaptive-shell:** add an AdaptiveShell package lifted from may-photos ([#28](https://github.com/may-journal/common-swift/issues/28)) ([393b76e](https://github.com/may-journal/common-swift/commit/393b76e165e5299ea6fcae901cdf25b5bd70ce9d))
+* **adaptive-shell:** add an AdaptiveShell package lifted from an app ([#28](https://github.com/may-journal/common-swift/issues/28)) ([393b76e](https://github.com/may-journal/common-swift/commit/393b76e165e5299ea6fcae901cdf25b5bd70ce9d))
 
 ## [1.2.0](https://github.com/may-journal/common-swift/compare/v1.1.0...v1.2.0) (2026-11-11)
 
@@ -148,4 +148,4 @@
 ### Features
 
 * **release:** state the root release requirements and prove each with a test ([#15](https://github.com/may-journal/common-swift/issues/15)) ([f13d1a1](https://github.com/may-journal/common-swift/commit/f13d1a137dd07269ab7dc9e6bcc381cf91d0b461))
-* **storybook:** add the Storybook package lifted from may-photos ([#18](https://github.com/may-journal/common-swift/issues/18)) ([89125c2](https://github.com/may-journal/common-swift/commit/89125c2cc17cd9a1836a93110def87ed09bfa09e))
+* **storybook:** add the Storybook package lifted from an app ([#18](https://github.com/may-journal/common-swift/issues/18)) ([89125c2](https://github.com/may-journal/common-swift/commit/89125c2cc17cd9a1836a93110def87ed09bfa09e))
